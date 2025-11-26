@@ -13,6 +13,7 @@ const ChatPanel = () => {
   const [isSending, setIsSending] = useState(false);
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('en-US');
+  const [speakingMessageId, setSpeakingMessageId] = useState(null);
   const scrollRef = useRef(null);
   
   const { chatMessages, addChatMessage, sessionId, analysisData } = useAnalysisStore();
