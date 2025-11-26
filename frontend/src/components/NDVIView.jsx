@@ -153,10 +153,15 @@ const NDVIView = () => {
             <YAxis stroke="#9ca3af" domain={[-1, 1]} />
             <Tooltip
               contentStyle={{
-                backgroundColor: 'rgba(26, 26, 46, 0.9)',
-                border: '1px solid rgba(168, 85, 247, 0.3)',
+                backgroundColor: 'rgba(26, 26, 46, 0.95)',
+                border: '1px solid rgba(168, 85, 247, 0.5)',
                 borderRadius: '8px',
+                color: '#fff',
+                padding: '8px 12px',
+                zIndex: 1000,
               }}
+              labelStyle={{ color: '#a855f7' }}
+              itemStyle={{ color: '#e5e7eb' }}
             />
             <Bar dataKey="mean" fill="#a855f7" name="Mean" />
             <Bar dataKey="min" fill="#ef4444" name="Min" />
