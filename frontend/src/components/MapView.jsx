@@ -72,10 +72,54 @@ const MapView = () => {
         {...viewState}
         onMove={(evt) => setViewState(evt.viewState)}
         style={{ width: '100%', height: '100%' }}
-        mapStyle="https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
+        mapStyle="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
         data-testid="map-container"
       >
         <NavigationControl position="top-right" />
+
+        {/* Image overlay for before/after */}
+        {analysisData?.images && showImageOverlay && analysisData.bounds && (
+          <Source
+            type="image"
+            url={showBefore ? analysisData.images.before_image_base64 : analysisData.images.after_image_base64}
+            coordinates={[
+              [analysisData.bounds.west, analysisData.bounds.north],
+              [analysisData.bounds.east, analysisData.bounds.north],
+              [analysisData.bounds.east, analysisData.bounds.south],
+              [analysisData.bounds.west, analysisData.bounds.south],
+            ]}
+          >
+            <Layer
+              id="satellite-image"
+              type="raster"
+              paint={{
+                'raster-opacity': 0.9,
+              }}
+            />
+          </Source>
+        )}
+
+        {/* Change mask overlay */}
+        {analysisData?.images?.mask_base64 && showMask && analysisData.bounds && (
+          <Source
+            type="image"
+            url={analysisData.images.mask_base64}
+            coordinates={[
+              [analysisData.bounds.west, analysisData.bounds.north],
+              [analysisData.bounds.east, analysisData.bounds.north],
+              [analysisData.bounds.east, analysisData.bounds.south],
+              [analysisData.bounds.west, analysisData.bounds.south],
+            ]}
+          >
+            <Layer
+              id="change-mask"
+              type="raster"
+              paint={{
+                'raster-opacity': maskOpacity,
+              }}
+            />
+          </Source>
+        )}
 
         {/* Polygons layer */}
         {analysisData?.polygons && showPolygons && (
