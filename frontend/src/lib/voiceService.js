@@ -105,20 +105,46 @@ class VoiceService {
     // Cancel any ongoing speech
     this.synthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang || this.currentLanguage;
-    utterance.rate = 0.95;
-    utterance.pitch = 1.0;
-    utterance.volume = 1.0;
+    const targetLang = lang || this.currentLanguage;
+    
+    // Wait for voices to load
+    const speakWithVoice = () => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = targetLang;
+      utterance.rate = 0.9;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
 
-    // Try to find a voice for the language
-    const voices = this.synthesis.getVoices();
-    const voice = voices.find(v => v.lang.startsWith(utterance.lang.split('-')[0]));
-    if (voice) {
-      utterance.voice = voice;
+      // Find best matching voice for the language
+      const voices = this.synthesis.getVoices();
+      
+      // Try exact match first
+      let voice = voices.find(v => v.lang === targetLang);
+      
+      // Try language code match (e.g., 'en' from 'en-US')
+      if (!voice) {
+        const langCode = targetLang.split('-')[0];
+        voice = voices.find(v => v.lang.startsWith(langCode));
+      }
+      
+      if (voice) {
+        utterance.voice = voice;
+        console.log(`Using voice: ${voice.name} for ${targetLang}`);
+      } else {
+        console.warn(`No voice found for ${targetLang}, using default`);
+      }
+
+      this.synthesis.speak(utterance);
+    };
+
+    // Ensure voices are loaded
+    if (this.synthesis.getVoices().length === 0) {
+      this.synthesis.onvoiceschanged = () => {
+        speakWithVoice();
+      };
+    } else {
+      speakWithVoice();
     }
-
-    this.synthesis.speak(utterance);
   }
 
   stopSpeaking() {
