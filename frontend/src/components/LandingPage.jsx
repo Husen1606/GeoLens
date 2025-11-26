@@ -13,35 +13,14 @@ const LandingPage = ({ onStartAnalysis }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [stars] = useState(() => createStars(100));
   const [isListening, setIsListening] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(() => 'webkitSpeechRecognition' in window);
-  const recognitionRef = React.useRef(null);
+  const [showLanguageSelector, setShowLanguageSelector] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState('en-US');
   const { setSelectedLocation } = useAnalysisStore();
 
   useEffect(() => {
-    // Initialize Web Speech API
-    if ('webkitSpeechRecognition' in window) {
-      const recognition = new window.webkitSpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-      
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        setQuery(transcript);
-        setIsListening(false);
-      };
-      
-      recognition.onerror = () => {
-        setIsListening(false);
-      };
-      
-      recognition.onend = () => {
-        setIsListening(false);
-      };
-      
-      recognitionRef.current = recognition;
-    }
-  }, []);
+    // Initialize voice service
+    voiceService.setLanguage(selectedLanguage);
+  }, [selectedLanguage]);
 
   useEffect(() => {
     const searchDebounce = setTimeout(async () => {
