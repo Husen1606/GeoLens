@@ -103,12 +103,12 @@ const NDVIView = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="glass-card p-4" data-testid="ndvi-before-image">
           <h4 className="text-sm font-semibold text-cyan-400 mb-3">NDVI Before</h4>
-          <div className="aspect-square rounded-lg overflow-hidden bg-black/50">
-            {ndviBefore.image_base64 ? (
-              <img src={ndviBefore.image_base64} alt="NDVI Before" className="w-full h-full object-cover" />
+          <div className="aspect-square rounded-lg overflow-hidden bg-black/50 border border-cyan-500/30">
+            {ndviBefore?.image_base64 ? (
+              <img src={ndviBefore.image_base64} alt="NDVI Before" className="w-full h-full object-contain" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-500">
-                <p>Image unavailable</p>
+                <p>Processing...</p>
               </div>
             )}
           </div>
@@ -116,12 +116,12 @@ const NDVIView = () => {
 
         <Card className="glass-card p-4" data-testid="ndvi-after-image">
           <h4 className="text-sm font-semibold text-purple-400 mb-3">NDVI After</h4>
-          <div className="aspect-square rounded-lg overflow-hidden bg-black/50">
-            {ndviAfter.image_base64 ? (
-              <img src={ndviAfter.image_base64} alt="NDVI After" className="w-full h-full object-cover" />
+          <div className="aspect-square rounded-lg overflow-hidden bg-black/50 border border-purple-500/30">
+            {ndviAfter?.image_base64 ? (
+              <img src={ndviAfter.image_base64} alt="NDVI After" className="w-full h-full object-contain" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-500">
-                <p>Image unavailable</p>
+                <p>Processing...</p>
               </div>
             )}
           </div>
@@ -129,12 +129,12 @@ const NDVIView = () => {
 
         <Card className="glass-card p-4" data-testid="ndvi-difference-image">
           <h4 className="text-sm font-semibold text-yellow-400 mb-3">NDVI Difference</h4>
-          <div className="aspect-square rounded-lg overflow-hidden bg-black/50">
-            {analysisData.ndvi.difference?.image_base64 ? (
-              <img src={analysisData.ndvi.difference.image_base64} alt="NDVI Difference" className="w-full h-full object-cover" />
+          <div className="aspect-square rounded-lg overflow-hidden bg-black/50 border border-yellow-500/30">
+            {analysisData.ndvi?.difference?.image_base64 ? (
+              <img src={analysisData.ndvi.difference.image_base64} alt="NDVI Difference" className="w-full h-full object-contain" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-500">
-                <p>Image unavailable</p>
+                <p>Processing...</p>
               </div>
             )}
           </div>
