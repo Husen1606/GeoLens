@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send, Mic, Volume2, Loader2, MessageSquare, Globe, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { ScrollArea } from './ui/scroll-area';
 import ReactMarkdown from 'react-markdown';
 import useAnalysisStore from '../store/analysisStore';
 import { sendChatMessage } from '../lib/api';
