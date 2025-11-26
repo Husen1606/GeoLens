@@ -55,7 +55,7 @@ class AnalysisService:
         # For now, fall back to simple detection
         return self.detect_changes_simple(img_before, img_after)
 
-    def array_to_base64(self, arr: np.ndarray, format: str = 'PNG') -> str:
+    def array_to_base64(self, arr: np.ndarray, format: str = 'JPEG') -> str:
         """Convert numpy array to base64 string"""
         try:
             # Ensure uint8
@@ -65,15 +65,26 @@ class AnalysisService:
                 else:
                     arr = arr.astype(np.uint8)
             
-            # Convert to PIL Image
+            # Resize if too large to reduce payload
+            from PIL import Image as PILImage
             if len(arr.shape) == 2:
-                img = Image.fromarray(arr, mode='L')
+                img = PILImage.fromarray(arr, mode='L')
             else:
-                img = Image.fromarray(arr, mode='RGB')
+                img = PILImage.fromarray(arr, mode='RGB')
             
-            # Convert to base64
+            # Resize to max 512x512 to reduce size
+            max_size = 512
+            if max(img.size) > max_size:
+                ratio = max_size / max(img.size)
+                new_size = tuple(int(dim * ratio) for dim in img.size)
+                img = img.resize(new_size, PILImage.Resampling.LANCZOS)
+            
+            # Convert to base64 with compression
             buffer = io.BytesIO()
-            img.save(buffer, format=format)
+            if format == 'JPEG':
+                img.save(buffer, format='JPEG', quality=70, optimize=True)
+            else:
+                img.save(buffer, format=format, optimize=True)
             buffer.seek(0)
             img_base64 = base64.b64encode(buffer.read()).decode('utf-8')
             
