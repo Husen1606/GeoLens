@@ -73,6 +73,18 @@ const LandingPage = ({ onStartAnalysis }) => {
     }
   };
 
+  const toggleListening = () => {
+    if (!recognitionRef.current) return;
+
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      recognitionRef.current.start();
+      setIsListening(true);
+    }
+  };
+
   return (
     <div className="relative min-h-screen cosmic-bg flex items-center justify-center overflow-hidden">
       {/* Animated stars background */}
