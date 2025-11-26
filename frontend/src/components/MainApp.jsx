@@ -164,9 +164,8 @@ const MainApp = ({ initialQuery }) => {
             </div>
           )}
           
-          {(
-            <>
-              {error && (
+          <>
+            {error && (
                 <Alert className="mb-4 border-yellow-500/30 bg-yellow-500/10" data-testid="error-alert">
                   <AlertCircle className="h-4 w-4 text-yellow-400" />
                   <AlertDescription className="text-yellow-400">
