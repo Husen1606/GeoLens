@@ -151,7 +151,19 @@ const MainApp = ({ initialQuery }) => {
       {/* Right Panel - Tabs */}
       <div className="flex-1 p-4" data-testid="right-panel">
         <div className="h-full glass-card rounded-xl p-4">
-          {/* Always show tabs, even during analysis */}
+          {/* Show overlay during analysis but keep map visible */}
+          {isAnalyzing && (
+            <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10 rounded-xl" data-testid="loading-overlay">
+              <div className="text-center glass-card p-6 rounded-xl">
+                <Loader2 className="w-12 h-12 animate-spin text-purple-400 mx-auto mb-3" />
+                <p className="text-white text-lg font-semibold mb-1">Processing...</p>
+                <p className="text-gray-400 text-sm">
+                  Fetching satellite imagery and analyzing changes
+                </p>
+              </div>
+            </div>
+          )}
+          
           {(
             <>
               {error && (
