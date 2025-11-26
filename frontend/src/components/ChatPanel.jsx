@@ -180,7 +180,7 @@ const ChatPanel = () => {
       </div>
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 p-4 overflow-y-auto" data-testid="chat-messages">
+      <div ref={scrollRef} className="flex-1 p-4 overflow-y-auto overflow-x-hidden" style={{ maxHeight: 'calc(100vh - 300px)' }} data-testid="chat-messages">
         {chatMessages.length === 0 ? (
           <div className="flex items-center justify-center h-full text-gray-500 text-center">
             <div>
