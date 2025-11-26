@@ -216,7 +216,7 @@ const MainApp = ({ initialQuery }) => {
                 </div>
               </Tabs>
             </>
-          )}
+          )
         </div>
       </div>
     </div>
