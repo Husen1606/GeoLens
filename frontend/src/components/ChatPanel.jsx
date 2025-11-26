@@ -231,11 +231,11 @@ const ChatPanel = () => {
                           data-testid={`tts-button-${idx}`}
                           size="sm"
                           variant="ghost"
-                          className="mt-2 text-purple-400 hover:text-purple-300"
-                          onClick={() => handleSpeak(msg.content)}
+                          className={`mt-2 ${speakingMessageId === idx ? 'text-red-400 hover:text-red-300' : 'text-purple-400 hover:text-purple-300'}`}
+                          onClick={() => handleSpeak(msg.content, idx)}
                         >
                           <Volume2 className="w-4 h-4 mr-1" />
-                          Speak
+                          {speakingMessageId === idx ? 'Stop' : 'Speak'}
                         </Button>
                       </div>
                     )
