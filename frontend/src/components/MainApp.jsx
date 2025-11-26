@@ -57,19 +57,38 @@ const MainApp = ({ initialQuery }) => {
     try {
       const userQueryText = query.location_name || query.display_name || `${query.lat}, ${query.lon}`;
       
-      // Add user query
+      // Clear existing messages first
+      // Add user query ONCE
       addChatMessage({
         role: 'user',
         content: `Analyze ${userQueryText}`,
         timestamp: new Date().toISOString(),
       });
 
-      // Add analyzing message
-      addChatMessage({
-        role: 'assistant',
-        content: 'Analyzing Earth...',
-        timestamp: new Date().toISOString(),
-      });
+      // Add progressive analyzing messages
+      setTimeout(() => {
+        addChatMessage({
+          role: 'assistant',
+          content: 'Analyzing Earth...',
+          timestamp: new Date().toISOString(),
+        });
+      }, 100);
+      
+      setTimeout(() => {
+        addChatMessage({
+          role: 'assistant',
+          content: 'Running NDVI analysis...',
+          timestamp: new Date().toISOString(),
+        });
+      }, 2000);
+      
+      setTimeout(() => {
+        addChatMessage({
+          role: 'assistant',
+          content: 'Detecting changes and more...',
+          timestamp: new Date().toISOString(),
+        });
+      }, 4000);
 
       // Prepare analysis params
       const params = {};
