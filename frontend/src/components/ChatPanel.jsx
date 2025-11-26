@@ -93,9 +93,23 @@ const ChatPanel = () => {
     }
   };
 
-  const handleSpeak = (text) => {
-    // Use the current selected language for TTS
-    voiceService.speak(text, selectedLanguage);
+  const handleSpeak = (text, messageId) => {
+    if (speakingMessageId === messageId) {
+      // Stop speaking
+      voiceService.stopSpeaking();
+      setSpeakingMessageId(null);
+    } else {
+      // Start speaking
+      voiceService.stopSpeaking(); // Stop any current speech first
+      voiceService.speak(text, selectedLanguage);
+      setSpeakingMessageId(messageId);
+      
+      // Auto-reset after speech ends (approximate duration)
+      const duration = text.length * 50; // rough estimate: 50ms per character
+      setTimeout(() => {
+        setSpeakingMessageId(null);
+      }, duration);
+    }
   };
 
   const handleLanguageChange = (langCode) => {
