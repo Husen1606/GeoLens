@@ -93,6 +93,7 @@ const ChatPanel = () => {
   };
 
   const handleSpeak = (text) => {
+    // Use the current selected language for TTS
     voiceService.speak(text, selectedLanguage);
   };
 
