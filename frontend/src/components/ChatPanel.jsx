@@ -112,11 +112,26 @@ const ChatPanel = () => {
     <div className="h-full flex flex-col glass-card rounded-xl" data-testid="chat-panel">
       {/* Header */}
       <div className="p-4 border-b border-purple-500/20">
-        <div className="flex items-center gap-2">
-          <MessageSquare className="w-5 h-5 text-purple-400" />
-          <h2 className="text-lg font-semibold text-white" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-            GeoLens AI
-          </h2>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <MessageSquare className="w-5 h-5 text-purple-400" />
+            <h2 className="text-lg font-semibold text-white" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+              GeoLens AI
+            </h2>
+          </div>
+          <Button
+            data-testid="new-chat-button"
+            size="sm"
+            variant="outline"
+            className="border-purple-500/30 text-purple-400 hover:bg-purple-600/20"
+            onClick={() => {
+              if (window.confirm('Start a new chat? Current conversation will be cleared.')) {
+                window.location.reload();
+              }
+            }}
+          >
+            New Chat
+          </Button>
         </div>
         <p className="text-sm text-gray-400 mt-1">Ask me anything about the analysis</p>
       </div>
