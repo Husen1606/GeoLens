@@ -120,11 +120,7 @@ const MainApp = ({ initialQuery }) => {
       const errorMsg = err.response?.data?.detail || err.message || 'Analysis failed';
       setError(errorMsg);
       
-      addChatMessage({
-        role: 'assistant',
-        content: `Analysis failed: ${errorMsg}. Please try a different location or check your connection.`,
-        timestamp: new Date().toISOString(),
-      });
+      // Error message already set in state
     } finally {
       setIsAnalyzing(false);
     }
