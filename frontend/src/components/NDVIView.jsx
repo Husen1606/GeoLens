@@ -102,10 +102,16 @@ const NDVIView = () => {
       {/* NDVI Images */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="glass-card p-4" data-testid="ndvi-before-image">
-          <h4 className="text-sm font-semibold text-cyan-400 mb-3">NDVI Before</h4>
-          <div className="aspect-square rounded-lg overflow-hidden bg-black/50 border border-cyan-500/30">
+          <h4 className="text-sm font-semibold text-cyan-400 mb-2">Vegetation Health - Before</h4>
+          <p className="text-xs text-gray-400 mb-3">{analysisData.dates.before}</p>
+          <div className="aspect-square rounded-lg overflow-hidden bg-black/50 border border-cyan-500/30 relative">
             {ndviBefore?.image_base64 ? (
-              <img src={ndviBefore.image_base64} alt="NDVI Before" className="w-full h-full object-contain" />
+              <>
+                <img src={ndviBefore.image_base64} alt="NDVI Before" className="w-full h-full object-contain" />
+                <div className="absolute bottom-2 left-2 text-xs text-white bg-black/70 px-2 py-1 rounded">
+                  Red = No vegetation | Green = Healthy
+                </div>
+              </>
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-500">
                 <p>Processing...</p>
@@ -115,10 +121,16 @@ const NDVIView = () => {
         </Card>
 
         <Card className="glass-card p-4" data-testid="ndvi-after-image">
-          <h4 className="text-sm font-semibold text-purple-400 mb-3">NDVI After</h4>
-          <div className="aspect-square rounded-lg overflow-hidden bg-black/50 border border-purple-500/30">
+          <h4 className="text-sm font-semibold text-purple-400 mb-2">Vegetation Health - After</h4>
+          <p className="text-xs text-gray-400 mb-3">{analysisData.dates.after}</p>
+          <div className="aspect-square rounded-lg overflow-hidden bg-black/50 border border-purple-500/30 relative">
             {ndviAfter?.image_base64 ? (
-              <img src={ndviAfter.image_base64} alt="NDVI After" className="w-full h-full object-contain" />
+              <>
+                <img src={ndviAfter.image_base64} alt="NDVI After" className="w-full h-full object-contain" />
+                <div className="absolute bottom-2 left-2 text-xs text-white bg-black/70 px-2 py-1 rounded">
+                  Red = No vegetation | Green = Healthy
+                </div>
+              </>
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-500">
                 <p>Processing...</p>
@@ -128,10 +140,16 @@ const NDVIView = () => {
         </Card>
 
         <Card className="glass-card p-4" data-testid="ndvi-difference-image">
-          <h4 className="text-sm font-semibold text-yellow-400 mb-3">NDVI Difference</h4>
-          <div className="aspect-square rounded-lg overflow-hidden bg-black/50 border border-yellow-500/30">
+          <h4 className="text-sm font-semibold text-yellow-400 mb-2">Change in Vegetation</h4>
+          <p className="text-xs text-gray-400 mb-3">Difference between periods</p>
+          <div className="aspect-square rounded-lg overflow-hidden bg-black/50 border border-yellow-500/30 relative">
             {analysisData.ndvi?.difference?.image_base64 ? (
-              <img src={analysisData.ndvi.difference.image_base64} alt="NDVI Difference" className="w-full h-full object-contain" />
+              <>
+                <img src={analysisData.ndvi.difference.image_base64} alt="NDVI Difference" className="w-full h-full object-contain" />
+                <div className="absolute bottom-2 left-2 text-xs text-white bg-black/70 px-2 py-1 rounded">
+                  Red = Loss | Green = Growth
+                </div>
+              </>
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-500">
                 <p>Processing...</p>
