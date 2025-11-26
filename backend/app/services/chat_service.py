@@ -15,50 +15,42 @@ class ChatService:
         """Generate AI summary of analysis results using Gemini"""
         try:
             if not self.api_key:
-                return "Analysis complete. AI chat unavailable - API key not configured."
+                return "Hey! I've finished analyzing the area, but I'm having trouble connecting to my AI brain. The data looks interesting though!"
             
-            # Create chat instance
+            # Create chat instance with conversational tone
             chat = LlmChat(
                 api_key=self.api_key,
                 session_id=session_id,
-                system_message="You are GeoLens AI, an expert geospatial analyst. Provide clear, concise insights about satellite imagery, NDVI vegetation analysis, and land use changes. Focus on actionable findings."
+                system_message="""You are GeoLens AI, a friendly and knowledgeable geospatial analyst. 
+Speak naturally and conversationally, like you're chatting with a colleague. 
+Use casual language, show enthusiasm when findings are interesting, and be empathetic when discussing environmental changes.
+Avoid robotic phrases like 'Analysis complete' or 'Here are the findings'. Instead, say things like 'Hey, I found something interesting!' or 'Looking at the data, it seems...'
+Keep responses concise but engaging (2-4 sentences). Use emojis occasionally when appropriate."""
             ).with_model("gemini", "gemini-2.5-pro")
             
             # Prepare context message
-            context = f"""
-Analysis Results for {analysis_data.get('location', {}).get('display_name', 'Unknown Location')}:
+            location = analysis_data.get('location', {}).get('display_name', 'this area')
+            change_pct = analysis_data.get('stats', {}).get('change_percentage', 0)
+            ndvi_before = analysis_data.get('ndvi', {}).get('before', {}).get('stats', {}).get('mean', 0)
+            ndvi_after = analysis_data.get('ndvi', {}).get('after', {}).get('stats', {}).get('mean', 0)
+            ndvi_change = ndvi_after - ndvi_before
+            dates = analysis_data.get('dates', {})
+            
+            context = f"""I just analyzed satellite data for {location} comparing {dates.get('before')} to {dates.get('after')}.
+            
+The land cover changed by {change_pct:.1f}%. 
+The vegetation health (NDVI) went from {ndvi_before:.3f} to {ndvi_after:.3f} (change: {ndvi_change:+.3f}).
 
-Time Period:
-- Before: {analysis_data.get('dates', {}).get('before', 'N/A')}
-- After: {analysis_data.get('dates', {}).get('after', 'N/A')}
-
-Change Detection:
-- Total area analyzed: {analysis_data.get('stats', {}).get('total_pixels', 0):,} pixels
-- Changed pixels: {analysis_data.get('stats', {}).get('changed_pixels', 0):,}
-- Change percentage: {analysis_data.get('stats', {}).get('change_percentage', 0)}%
-
-NDVI Analysis (Vegetation):
-Before:
-- Mean NDVI: {analysis_data.get('ndvi', {}).get('before', {}).get('stats', {}).get('mean', 0):.3f}
-- Min: {analysis_data.get('ndvi', {}).get('before', {}).get('stats', {}).get('min', 0):.3f}
-- Max: {analysis_data.get('ndvi', {}).get('before', {}).get('stats', {}).get('max', 0):.3f}
-
-After:
-- Mean NDVI: {analysis_data.get('ndvi', {}).get('after', {}).get('stats', {}).get('mean', 0):.3f}
-- Min: {analysis_data.get('ndvi', {}).get('after', {}).get('stats', {}).get('min', 0):.3f}
-- Max: {analysis_data.get('ndvi', {}).get('after', {}).get('stats', {}).get('max', 0):.3f}
-
-Provide a brief 3-4 sentence summary of key findings and implications.
-"""
+Summarize these findings in a friendly, conversational way. Talk about what this means for the area."""
             
             user_message = UserMessage(text=context)
             response = await chat.send_message(user_message)
             
-            return response if response else "Analysis complete. Unable to generate AI summary."
+            return response if response else "Hmm, I'm having trouble putting my thoughts into words right now. But the analysis ran successfully!"
             
         except Exception as e:
             logger.error(f"Error generating analysis summary: {e}")
-            return "Analysis complete. AI summary generation failed."
+            return "Oops! My analysis brain hiccuped. The data's all here though - feel free to ask me anything about it!"
     
     async def chat_with_context(self, session_id: str, user_message: str, context: Optional[Dict] = None) -> str:
         """Chat with user about analysis results"""
