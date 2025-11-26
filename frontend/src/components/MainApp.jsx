@@ -105,10 +105,7 @@ const MainApp = ({ initialQuery }) => {
           setMapBounds(result.data.bounds);
         }
 
-        // Remove loading message and add completion message
-        const messages = chatMessages.filter(m => m.content !== 'loading');
-        // Clear and re-add without loading
-        messages.forEach(m => addChatMessage(m));
+        // Analysis complete - loading message will be replaced automatically
 
         // Check fallback mode
         if (result.data.meta.fallback) {
