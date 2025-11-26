@@ -36,6 +36,12 @@ const useAnalysisStore = create((set) => ({
     chatMessages: [...state.chatMessages, message]
   })),
   
+  replaceChatMessage: (oldContent, newMessage) => set((state) => ({
+    chatMessages: state.chatMessages.map(msg => 
+      msg.content === oldContent ? newMessage : msg
+    )
+  })),
+  
   clearChatMessages: () => set({ chatMessages: [] }),
   
   reset: () => set({
