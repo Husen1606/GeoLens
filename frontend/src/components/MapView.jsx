@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Map, Source, Layer, NavigationControl } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Layers, Image as ImageIcon, Download } from 'lucide-react';
+import { Layers, Image as ImageIcon, Download, Settings, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Slider } from './ui/slider';
 import { Card } from './ui/card';
@@ -19,6 +19,7 @@ const MapView = () => {
   const [maskOpacity, setMaskOpacity] = useState(0.7);
   const [showPolygons, setShowPolygons] = useState(true);
   const [showImageOverlay, setShowImageOverlay] = useState(true);
+  const [showControls, setShowControls] = useState(false);
   const mapRef = useRef(null);
 
   useEffect(() => {
@@ -72,7 +73,7 @@ const MapView = () => {
         {...viewState}
         onMove={(evt) => setViewState(evt.viewState)}
         style={{ width: '100%', height: '100%' }}
-        mapStyle="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
+        mapStyle="https://api.maptiler.com/maps/satellite/style.json?key=get_your_own_OpIi9ZULNHzrESv6T2vL"
         data-testid="map-container"
       >
         <NavigationControl position="top-right" />
@@ -174,9 +175,21 @@ const MapView = () => {
         )}
       </Map>
 
-      {/* Floating controls */}
-      <div className="absolute top-4 left-4 space-y-2 z-10">
-        <Card className="glass-card p-4 space-y-3" data-testid="map-controls">
+      {/* Compact Layer Controls Toggle Button */}
+      <div className="absolute top-4 left-4 z-10">
+        <Button
+          data-testid="toggle-controls-button"
+          size="icon"
+          className="bg-black/80 hover:bg-black text-white border border-white/20"
+          onClick={() => setShowControls(!showControls)}
+        >
+          {showControls ? <X className="w-5 h-5" /> : <Settings className="w-5 h-5" />}
+        </Button>
+      </div>
+
+      {/* Floating controls - only show when toggled */}
+      {showControls && (
+        <Card className="absolute top-16 left-4 bg-black/90 border-white/20 p-4 space-y-3 z-10" data-testid="map-controls">
           <div className="text-sm font-semibold text-white mb-2">
             Layer Controls
           </div>
@@ -186,7 +199,7 @@ const MapView = () => {
               data-testid="toggle-image-overlay-button"
               size="sm"
               variant="outline"
-              className={`w-full justify-start ${showImageOverlay ? 'bg-purple-600/30 border-purple-400' : 'border-purple-500/30'}`}
+              className={`w-full justify-start ${showImageOverlay ? 'bg-white/20 border-white/40 text-white' : 'border-white/20 text-white/70'}`}
               onClick={() => setShowImageOverlay(!showImageOverlay)}
             >
               <ImageIcon className="w-4 h-4 mr-2" />
@@ -198,7 +211,7 @@ const MapView = () => {
                 data-testid="toggle-image-button"
                 size="sm"
                 variant="outline"
-                className="w-full justify-start border-cyan-500/30 text-cyan-400 ml-4"
+                className="w-full justify-start border-white/20 text-cyan-400 ml-4"
                 onClick={() => setShowBefore(!showBefore)}
               >
                 <ImageIcon className="w-4 h-4 mr-2" />
@@ -210,7 +223,7 @@ const MapView = () => {
               data-testid="toggle-mask-button"
               size="sm"
               variant="outline"
-              className={`w-full justify-start ${showMask ? 'bg-purple-600/30 border-purple-400' : 'border-purple-500/30'}`}
+              className={`w-full justify-start ${showMask ? 'bg-white/20 border-white/40 text-white' : 'border-white/20 text-white/70'}`}
               onClick={() => setShowMask(!showMask)}
             >
               <Layers className="w-4 h-4 mr-2" />
@@ -221,7 +234,7 @@ const MapView = () => {
               data-testid="toggle-polygons-button"
               size="sm"
               variant="outline"
-              className={`w-full justify-start ${showPolygons ? 'bg-purple-600/30 border-purple-400' : 'border-purple-500/30'}`}
+              className={`w-full justify-start ${showPolygons ? 'bg-white/20 border-white/40 text-white' : 'border-white/20 text-white/70'}`}
               onClick={() => setShowPolygons(!showPolygons)}
             >
               <Layers className="w-4 h-4 mr-2" />
@@ -231,7 +244,7 @@ const MapView = () => {
 
           {showMask && (
             <div className="pt-2">
-              <label className="text-xs text-gray-400 mb-2 block">
+              <label className="text-xs text-white/70 mb-2 block">
                 Mask Opacity: {Math.round(maskOpacity * 100)}%
               </label>
               <Slider
@@ -257,11 +270,11 @@ const MapView = () => {
             Download Data
           </Button>
         </Card>
-      </div>
+      )}
 
       {/* Location info */}
       {analysisData && (
-        <Card className="absolute bottom-4 left-4 glass-card p-4 z-10" data-testid="location-info">
+        <Card className="absolute bottom-4 left-4 bg-black/90 border-white/20 p-4 z-10" data-testid="location-info">
           <div className="text-sm text-gray-300">
             <div className="font-semibold text-white mb-1">
               {analysisData.location.display_name}
@@ -269,7 +282,7 @@ const MapView = () => {
             <div className="text-xs text-gray-400">
               {analysisData.location.lat.toFixed(4)}, {analysisData.location.lon.toFixed(4)}
             </div>
-            <div className="text-xs text-purple-400 mt-2">
+            <div className="text-xs text-cyan-400 mt-2">
               {analysisData.dates.before} → {analysisData.dates.after}
             </div>
           </div>
@@ -278,7 +291,7 @@ const MapView = () => {
 
       {/* Fallback mode indicator */}
       {analysisData?.meta?.fallback && (
-        <Card className="absolute top-4 right-4 glass-card p-3 bg-yellow-500/10 border-yellow-500/30 z-10" data-testid="fallback-banner">
+        <Card className="absolute top-4 right-4 bg-yellow-500/10 border-yellow-500/30 p-3 z-10" data-testid="fallback-banner">
           <p className="text-sm text-yellow-400">
             <strong>Demo Mode:</strong> Using sample data
           </p>
