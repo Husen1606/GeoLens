@@ -55,18 +55,22 @@ const MainApp = ({ initialQuery }) => {
     setAnalysisData(null);
 
     try {
-      // Add user query message first
+      // Only add query if it's not already in the messages
       const userQueryText = query.location_name || query.display_name || `${query.lat}, ${query.lon}`;
-      addChatMessage({
-        role: 'user',
-        content: `Analyze ${userQueryText}`,
-        timestamp: new Date().toISOString(),
-      });
+      
+      // Check if this is the initial query (no messages yet)
+      if (chatMessages.length === 0) {
+        addChatMessage({
+          role: 'user',
+          content: `Analyze ${userQueryText}`,
+          timestamp: new Date().toISOString(),
+        });
+      }
 
-      // Then add analyzing message below
+      // Add analyzing message right after the query
       addChatMessage({
         role: 'assistant',
-        content: 'Got it! Let me analyze this area for you. Fetching satellite imagery and running analysis...',
+        content: 'Analyzing Earth... Fetching satellite imagery and running analysis.',
         timestamp: new Date().toISOString(),
       });
 
