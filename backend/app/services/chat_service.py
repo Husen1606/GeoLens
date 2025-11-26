@@ -36,12 +36,33 @@ Keep responses concise but engaging (2-4 sentences). Use emojis occasionally whe
             ndvi_change = ndvi_after - ndvi_before
             dates = analysis_data.get('dates', {})
             
-            context = f"""I just analyzed satellite data for {location} comparing {dates.get('before')} to {dates.get('after')}.
+            # Interpret the data in human terms
+            if change_pct > 10:
+                change_desc = "quite a lot of change"
+            elif change_pct > 5:
+                change_desc = "moderate changes"
+            elif change_pct > 2:
+                change_desc = "some noticeable changes"
+            else:
+                change_desc = "minimal changes"
             
-The land cover changed by {change_pct:.1f}%. 
-The vegetation health (NDVI) went from {ndvi_before:.3f} to {ndvi_after:.3f} (change: {ndvi_change:+.3f}).
+            if ndvi_change > 0.1:
+                veg_desc = "vegetation is growing healthier"
+            elif ndvi_change > 0.05:
+                veg_desc = "vegetation is improving slightly"
+            elif ndvi_change < -0.1:
+                veg_desc = "vegetation is declining"
+            elif ndvi_change < -0.05:
+                veg_desc = "vegetation shows some stress"
+            else:
+                veg_desc = "vegetation is staying pretty stable"
+            
+            context = f"""I just finished analyzing satellite images of {location} from {dates.get('before')} to {dates.get('after')}.
 
-Summarize these findings in a friendly, conversational way. Talk about what this means for the area."""
+Here's what I found: There's {change_desc} in the area - about {change_pct:.1f}% of the land looks different now. 
+Looking at the greenery, the {veg_desc}.
+
+Give me a friendly 2-3 sentence summary that a normal person (not a scientist) would understand. Focus on what's happening to the area - is it growing, changing, developing? Keep it conversational and relatable."""
             
             user_message = UserMessage(text=context)
             response = await chat.send_message(user_message)
