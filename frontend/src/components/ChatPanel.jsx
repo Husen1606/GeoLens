@@ -204,19 +204,26 @@ const ChatPanel = () => {
                   }`}
                 >
                   {msg.role === 'assistant' ? (
-                    <div className="markdown-content">
-                      <ReactMarkdown>{msg.content}</ReactMarkdown>
-                      <Button
-                        data-testid={`tts-button-${idx}`}
-                        size="sm"
-                        variant="ghost"
-                        className="mt-2 text-purple-400 hover:text-purple-300"
-                        onClick={() => handleSpeak(msg.content)}
-                      >
-                        <Volume2 className="w-4 h-4 mr-1" />
-                        Speak
-                      </Button>
-                    </div>
+                    msg.content === 'loading' ? (
+                      <div className="flex items-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Analyzing Earth, NDVI and more...</span>
+                      </div>
+                    ) : (
+                      <div className="markdown-content">
+                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                        <Button
+                          data-testid={`tts-button-${idx}`}
+                          size="sm"
+                          variant="ghost"
+                          className="mt-2 text-purple-400 hover:text-purple-300"
+                          onClick={() => handleSpeak(msg.content)}
+                        >
+                          <Volume2 className="w-4 h-4 mr-1" />
+                          Speak
+                        </Button>
+                      </div>
+                    )
                   ) : (
                     <p>{msg.content}</p>
                   )}
