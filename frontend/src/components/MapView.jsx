@@ -1,0 +1,233 @@
+import React, { useState, useEffect, useRef } from 'react';
+import Map, { Source, Layer, NavigationControl } from 'react-map-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { Layers, Image as ImageIcon, Download } from 'lucide-react';
+import { Button } from './ui/button';
+import { Slider } from './ui/slider';
+import { Card } from './ui/card';
+import useAnalysisStore from '../store/analysisStore';
+
+const MapView = () => {
+  const { analysisData, mapCenter, mapBounds } = useAnalysisStore();
+  const [viewState, setViewState] = useState({
+    longitude: 0,
+    latitude: 0,
+    zoom: 2,
+  });
+  const [showBefore, setShowBefore] = useState(true);
+  const [showMask, setShowMask] = useState(true);
+  const [maskOpacity, setMaskOpacity] = useState(0.7);
+  const [showPolygons, setShowPolygons] = useState(true);
+  const mapRef = useRef(null);
+
+  useEffect(() => {
+    if (mapCenter) {
+      setViewState({
+        longitude: mapCenter.lon,
+        latitude: mapCenter.lat,
+        zoom: 12,
+      });
+    } else if (analysisData?.location) {
+      setViewState({
+        longitude: analysisData.location.lon,
+        latitude: analysisData.location.lat,
+        zoom: 12,
+      });
+    }
+  }, [mapCenter, analysisData]);
+
+  useEffect(() => {
+    if (analysisData?.bounds && mapRef.current) {
+      const bounds = analysisData.bounds;
+      mapRef.current.fitBounds(
+        [[bounds.west, bounds.south], [bounds.east, bounds.north]],
+        { padding: 40, duration: 1000 }
+      );
+    }
+  }, [analysisData]);
+
+  const handleDownload = () => {
+    if (!analysisData) return;
+    
+    const data = {
+      location: analysisData.location,
+      dates: analysisData.dates,
+      stats: analysisData.stats,
+      ndvi: analysisData.ndvi,
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `geolens-analysis-${Date.now()}.json`;
+    a.click();
+  };
+
+  return (
+    <div className="h-full w-full relative rounded-xl overflow-hidden" data-testid="map-view">
+      <Map
+        ref={mapRef}
+        {...viewState}
+        onMove={(evt) => setViewState(evt.viewState)}
+        style={{ width: '100%', height: '100%' }}
+        mapStyle="https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
+        data-testid="map-container"
+      >
+        <NavigationControl position="top-right" />
+
+        {/* Polygons layer */}
+        {analysisData?.polygons && showPolygons && (
+          <Source type="geojson" data={analysisData.polygons}>
+            <Layer
+              id="polygons-fill"
+              type="fill"
+              paint={{
+                'fill-color': '#a855f7',
+                'fill-opacity': 0.3,
+              }}
+            />
+            <Layer
+              id="polygons-outline"
+              type="line"
+              paint={{
+                'line-color': '#00eaff',
+                'line-width': 2,
+              }}
+            />
+          </Source>
+        )}
+
+        {/* Bounds rectangle */}
+        {analysisData?.bounds && (
+          <Source
+            type="geojson"
+            data={{
+              type: 'Feature',
+              geometry: {
+                type: 'Polygon',
+                coordinates: [[
+                  [analysisData.bounds.west, analysisData.bounds.north],
+                  [analysisData.bounds.east, analysisData.bounds.north],
+                  [analysisData.bounds.east, analysisData.bounds.south],
+                  [analysisData.bounds.west, analysisData.bounds.south],
+                  [analysisData.bounds.west, analysisData.bounds.north],
+                ]],
+              },
+            }}
+          >
+            <Layer
+              id="bbox-outline"
+              type="line"
+              paint={{
+                'line-color': '#ffd369',
+                'line-width': 2,
+                'line-dasharray': [2, 2],
+              }}
+            />
+          </Source>
+        )}
+      </Map>
+
+      {/* Floating controls */}
+      <div className="absolute top-4 left-4 space-y-2 z-10">
+        <Card className="glass-card p-4 space-y-3" data-testid="map-controls">
+          <div className="text-sm font-semibold text-white mb-2">
+            Layer Controls
+          </div>
+          
+          <div className="space-y-2">
+            <Button
+              data-testid="toggle-image-button"
+              size="sm"
+              variant="outline"
+              className="w-full justify-start border-purple-500/30"
+              onClick={() => setShowBefore(!showBefore)}
+            >
+              <ImageIcon className="w-4 h-4 mr-2" />
+              {showBefore ? 'Before' : 'After'}
+            </Button>
+            
+            <Button
+              data-testid="toggle-mask-button"
+              size="sm"
+              variant="outline"
+              className="w-full justify-start border-purple-500/30"
+              onClick={() => setShowMask(!showMask)}
+            >
+              <Layers className="w-4 h-4 mr-2" />
+              Change Mask
+            </Button>
+            
+            <Button
+              data-testid="toggle-polygons-button"
+              size="sm"
+              variant="outline"
+              className="w-full justify-start border-purple-500/30"
+              onClick={() => setShowPolygons(!showPolygons)}
+            >
+              <Layers className="w-4 h-4 mr-2" />
+              Polygons
+            </Button>
+          </div>
+
+          {showMask && (
+            <div className="pt-2">
+              <label className="text-xs text-gray-400 mb-2 block">
+                Mask Opacity: {Math.round(maskOpacity * 100)}%
+              </label>
+              <Slider
+                data-testid="opacity-slider"
+                value={[maskOpacity]}
+                onValueChange={([value]) => setMaskOpacity(value)}
+                min={0}
+                max={1}
+                step={0.1}
+                className="w-full"
+              />
+            </div>
+          )}
+
+          <Button
+            data-testid="download-data-button"
+            size="sm"
+            variant="outline"
+            className="w-full justify-start border-cyan-500/30 text-cyan-400"
+            onClick={handleDownload}
+          >
+            <Download className="w-4 h-4 mr-2" />
+            Download Data
+          </Button>
+        </Card>
+      </div>
+
+      {/* Location info */}
+      {analysisData && (
+        <Card className="absolute bottom-4 left-4 glass-card p-4 z-10" data-testid="location-info">
+          <div className="text-sm text-gray-300">
+            <div className="font-semibold text-white mb-1">
+              {analysisData.location.display_name}
+            </div>
+            <div className="text-xs text-gray-400">
+              {analysisData.location.lat.toFixed(4)}, {analysisData.location.lon.toFixed(4)}
+            </div>
+            <div className="text-xs text-purple-400 mt-2">
+              {analysisData.dates.before} → {analysisData.dates.after}
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* Fallback mode indicator */}
+      {analysisData?.meta?.fallback && (
+        <Card className="absolute top-4 right-4 glass-card p-3 bg-yellow-500/10 border-yellow-500/30 z-10" data-testid="fallback-banner">
+          <p className="text-sm text-yellow-400">
+            <strong>Demo Mode:</strong> Using sample data
+          </p>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+export default MapView;
