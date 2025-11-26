@@ -80,15 +80,23 @@ const MapView = () => {
               type: 'raster',
               tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
               tileSize: 256
+            },
+            'labels': {
+              type: 'vector',
+              tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+              maxzoom: 14
             }
           },
-          layers: [{
-            id: 'simple-tiles',
-            type: 'raster',
-            source: 'raster-tiles',
-            minzoom: 0,
-            maxzoom: 22
-          }]
+          layers: [
+            {
+              id: 'satellite',
+              type: 'raster',
+              source: 'raster-tiles',
+              minzoom: 0,
+              maxzoom: 22
+            }
+          ],
+          glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf'
         }}
         data-testid="map-container"
       >
