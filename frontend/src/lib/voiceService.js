@@ -54,9 +54,15 @@ class VoiceService {
       return;
     }
 
-    this.recognition.lang = this.currentLanguage;
-    this.isListening = true;
+    // Stop any existing recognition first
+    try {
+      this.recognition.stop();
+    } catch (e) {
+      // Ignore errors from stopping
+    }
 
+    this.recognition.lang = this.currentLanguage;
+    
     this.recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
       this.isListening = false;
@@ -72,12 +78,20 @@ class VoiceService {
       this.isListening = false;
     };
 
-    try {
-      this.recognition.start();
-    } catch (error) {
-      this.isListening = false;
-      onError(error);
-    }
+    this.recognition.onstart = () => {
+      this.isListening = true;
+    };
+
+    // Small delay before starting to ensure clean state
+    setTimeout(() => {
+      try {
+        this.recognition.start();
+        this.isListening = true;
+      } catch (error) {
+        this.isListening = false;
+        onError(error);
+      }
+    }, 100);
   }
 
   stopListening() {
