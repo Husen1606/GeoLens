@@ -183,21 +183,34 @@ const MapView = () => {
           
           <div className="space-y-2">
             <Button
-              data-testid="toggle-image-button"
+              data-testid="toggle-image-overlay-button"
               size="sm"
               variant="outline"
-              className="w-full justify-start border-purple-500/30"
-              onClick={() => setShowBefore(!showBefore)}
+              className={`w-full justify-start ${showImageOverlay ? 'bg-purple-600/30 border-purple-400' : 'border-purple-500/30'}`}
+              onClick={() => setShowImageOverlay(!showImageOverlay)}
             >
               <ImageIcon className="w-4 h-4 mr-2" />
-              {showBefore ? 'Before' : 'After'}
+              Satellite Image
             </Button>
+
+            {showImageOverlay && (
+              <Button
+                data-testid="toggle-image-button"
+                size="sm"
+                variant="outline"
+                className="w-full justify-start border-cyan-500/30 text-cyan-400 ml-4"
+                onClick={() => setShowBefore(!showBefore)}
+              >
+                <ImageIcon className="w-4 h-4 mr-2" />
+                {showBefore ? 'Before' : 'After'}
+              </Button>
+            )}
             
             <Button
               data-testid="toggle-mask-button"
               size="sm"
               variant="outline"
-              className="w-full justify-start border-purple-500/30"
+              className={`w-full justify-start ${showMask ? 'bg-purple-600/30 border-purple-400' : 'border-purple-500/30'}`}
               onClick={() => setShowMask(!showMask)}
             >
               <Layers className="w-4 h-4 mr-2" />
@@ -208,7 +221,7 @@ const MapView = () => {
               data-testid="toggle-polygons-button"
               size="sm"
               variant="outline"
-              className="w-full justify-start border-purple-500/30"
+              className={`w-full justify-start ${showPolygons ? 'bg-purple-600/30 border-purple-400' : 'border-purple-500/30'}`}
               onClick={() => setShowPolygons(!showPolygons)}
             >
               <Layers className="w-4 h-4 mr-2" />
