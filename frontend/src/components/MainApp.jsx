@@ -207,26 +207,6 @@ const MainApp = ({ initialQuery }) => {
           )}
         </div>
       </div>
-
-      {/* Bottom Section - Chat Panel */}
-      <div className="h-80 border-t border-purple-500/20 p-4 flex flex-col" data-testid="bottom-section">
-        <div className="flex-1 mb-4">
-          <ChatPanel />
-        </div>
-        
-        {/* Analyzing Earth status - shown below chat when analyzing */}
-        {isAnalyzing && (
-          <div className="glass-card rounded-xl p-4 border-2 border-purple-500/30" data-testid="analyzing-status">
-            <div className="flex items-center gap-3">
-              <Loader2 className="w-6 h-6 animate-spin text-purple-400" />
-              <div>
-                <p className="text-white font-semibold">Analyzing Earth...</p>
-                <p className="text-gray-400 text-xs">Processing satellite data</p>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 };
