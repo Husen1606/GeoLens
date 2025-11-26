@@ -176,14 +176,18 @@ class AnalysisService:
             # Normalize to 0-255
             ndvi_normalized = ((ndvi_array + 1) / 2 * 255).astype(np.uint8)
             
-            # Apply colormap (green for high, red for low)
-            colored = cv2.applyColorMap(ndvi_normalized, cv2.COLORMAP_RdYlGn)
+            # Apply colormap - use JET which goes from red (low) to green/blue (high)
+            colored = cv2.applyColorMap(ndvi_normalized, cv2.COLORMAP_JET)
             colored = cv2.cvtColor(colored, cv2.COLOR_BGR2RGB)
             
             return colored
         except Exception as e:
             logger.error(f"Error colorizing NDVI: {e}")
-            return np.zeros((256, 256, 3), dtype=np.uint8)
+            # Return a fallback colored image
+            h, w = ndvi_array.shape
+            fallback = np.zeros((h, w, 3), dtype=np.uint8)
+            fallback[:,:,1] = ndvi_normalized  # Green channel
+            return fallback
 
     def create_ndvi_difference(self, ndvi_before: np.ndarray, ndvi_after: np.ndarray) -> np.ndarray:
         """Create NDVI difference visualization"""
