@@ -105,7 +105,10 @@ const MainApp = ({ initialQuery }) => {
           setMapBounds(result.data.bounds);
         }
 
-        // Don't add another message here - backend will handle AI response via chat endpoint if needed
+        // Remove loading message and add completion message
+        const messages = chatMessages.filter(m => m.content !== 'loading');
+        // Clear and re-add without loading
+        messages.forEach(m => addChatMessage(m));
 
         // Check fallback mode
         if (result.data.meta.fallback) {
