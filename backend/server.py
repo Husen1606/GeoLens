@@ -236,9 +236,13 @@ async def analyze(request: AnalyzeRequest):
         ndvi_after_colored = analysis_service.colorize_ndvi(ndvi_after_array)
         ndvi_diff = analysis_service.create_ndvi_difference(ndvi_before_array, ndvi_after_array)
         
+        logger.info(f"NDVI arrays shapes: before={ndvi_before_colored.shape}, after={ndvi_after_colored.shape}, diff={ndvi_diff.shape}")
+        
         ndvi_before_b64 = analysis_service.array_to_base64(ndvi_before_colored)
         ndvi_after_b64 = analysis_service.array_to_base64(ndvi_after_colored)
         ndvi_diff_b64 = analysis_service.array_to_base64(ndvi_diff)
+        
+        logger.info(f"NDVI base64 lengths: before={len(ndvi_before_b64)}, after={len(ndvi_after_b64)}, diff={len(ndvi_diff_b64)}")
         
         # Prepare response
         response_data = {
