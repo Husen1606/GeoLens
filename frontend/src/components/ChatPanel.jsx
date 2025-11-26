@@ -232,7 +232,7 @@ const ChatPanel = () => {
             )}
           </div>
         )}
-      </ScrollArea>
+      </div>
 
       {/* Input */}
       <div className="p-4 border-t border-purple-500/20">
