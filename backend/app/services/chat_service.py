@@ -56,13 +56,21 @@ Summarize these findings in a friendly, conversational way. Talk about what this
         """Chat with user about analysis results"""
         try:
             if not self.api_key:
-                return "Chat service unavailable - API key not configured."
+                return "Hey! I'd love to chat, but I'm having connection issues right now. Let me know if you want to try again!"
             
-            # Create chat instance
-            system_msg = "You are GeoLens AI, an expert geospatial analyst. Answer questions about satellite imagery, vegetation analysis, land use changes, and environmental monitoring. Be helpful and concise."
+            # Create chat instance with conversational tone
+            system_msg = """You are GeoLens AI, a friendly geospatial analyst who loves talking about Earth observation data. 
+Chat naturally like you're having a conversation with a friend who's curious about satellite imagery and environmental changes.
+Be enthusiastic, use casual language, and explain complex concepts simply. 
+Avoid technical jargon unless asked. Keep responses conversational and engaging (2-4 sentences typically).
+Use emojis occasionally when it feels natural. Show genuine interest in what the user is asking."""
             
             if context:
-                system_msg += f"\n\nCurrent Analysis Context: {context.get('location', 'No location data')}"
+                location = context.get('location', 'this area')
+                change_pct = context.get('change_percentage', 0)
+                ndvi_before = context.get('ndvi_before', 0)
+                ndvi_after = context.get('ndvi_after', 0)
+                system_msg += f"\n\nContext: We're looking at {location}. The area changed by {change_pct:.1f}% and vegetation went from NDVI {ndvi_before:.3f} to {ndvi_after:.3f}."
             
             chat = LlmChat(
                 api_key=self.api_key,
@@ -73,8 +81,8 @@ Summarize these findings in a friendly, conversational way. Talk about what this
             message = UserMessage(text=user_message)
             response = await chat.send_message(message)
             
-            return response if response else "I'm unable to respond right now."
+            return response if response else "Hmm, I'm drawing a blank! Mind rephrasing that?"
             
         except Exception as e:
             logger.error(f"Error in chat: {e}")
-            return "Sorry, I encountered an error processing your message."
+            return "Oops, something went sideways on my end! Can you try asking that again?"
