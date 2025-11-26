@@ -122,7 +122,7 @@ const LandingPage = ({ onStartAnalysis }) => {
           
           <p className="text-xl md:text-2xl text-gray-300 mb-12 max-w-2xl mx-auto"
             style={{ fontFamily: 'Manrope, sans-serif' }}>
-            Analyze Earth's changes with satellite imagery, NDVI vegetation analysis, and AI-powered insights
+            Analyze Earth&apos;s changes with satellite imagery, NDVI vegetation analysis, and AI-powered insights
           </p>
         </div>
 
