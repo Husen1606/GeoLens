@@ -104,10 +104,12 @@ const MainApp = ({ initialQuery }) => {
           setMapBounds(result.data.bounds);
         }
 
-        // Add success message
+        // Get AI summary from backend
+        // The backend will provide a human-friendly summary automatically
+        // For now, just acknowledge completion
         addChatMessage({
           role: 'assistant',
-          content: `Analysis complete for ${result.data.location.display_name}!\n\nDetected ${result.data.stats.change_percentage.toFixed(2)}% change between ${result.data.dates.before} and ${result.data.dates.after}.\n\nNDVI Mean: ${result.data.ndvi.before.stats.mean.toFixed(3)} → ${result.data.ndvi.after.stats.mean.toFixed(3)}\n\nExplore the Map, Analytics, and NDVI tabs for detailed insights. Ask me anything about the results!`,
+          content: `Done! I've analyzed ${result.data.location.display_name}. Check out the map, analytics, and NDVI tabs above to see what I found. Feel free to ask me anything about the results!`,
           timestamp: new Date().toISOString(),
         });
 
