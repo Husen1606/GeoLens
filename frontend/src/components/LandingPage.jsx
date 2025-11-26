@@ -39,6 +39,7 @@ const LandingPage = ({ onStartAnalysis }) => {
       };
       
       recognitionRef.current = recognition;
+      setSpeechSupported(true);
     }
   }, []);
 
