@@ -23,6 +23,7 @@ const MainApp = ({ initialQuery }) => {
     setMapBounds,
     setSessionId,
     addChatMessage,
+    replaceChatMessage,
     activeTab,
     setActiveTab,
   } = useAnalysisStore();
