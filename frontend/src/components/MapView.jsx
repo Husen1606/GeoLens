@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import Map, { Source, Layer, NavigationControl } from 'react-map-gl';
+import { Map, Source, Layer, NavigationControl } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Layers, Image as ImageIcon, Download } from 'lucide-react';
 import { Button } from './ui/button';
