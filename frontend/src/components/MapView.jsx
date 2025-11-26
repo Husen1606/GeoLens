@@ -10,14 +10,15 @@ import useAnalysisStore from '../store/analysisStore';
 const MapView = () => {
   const { analysisData, mapCenter, mapBounds } = useAnalysisStore();
   const [viewState, setViewState] = useState({
-    longitude: 0,
-    latitude: 0,
-    zoom: 2,
+    longitude: 78.9629,  // India center
+    latitude: 20.5937,
+    zoom: 4,
   });
   const [showBefore, setShowBefore] = useState(true);
   const [showMask, setShowMask] = useState(true);
   const [maskOpacity, setMaskOpacity] = useState(0.7);
   const [showPolygons, setShowPolygons] = useState(true);
+  const [showImageOverlay, setShowImageOverlay] = useState(true);
   const mapRef = useRef(null);
 
   useEffect(() => {
