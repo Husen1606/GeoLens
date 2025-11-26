@@ -141,6 +141,20 @@ const LandingPage = ({ onStartAnalysis }) => {
                 />
               </div>
               
+              {recognitionRef.current && (
+                <Button
+                  data-testid="landing-voice-button"
+                  onClick={toggleListening}
+                  className={`px-6 py-6 rounded-xl font-semibold transition-all ${
+                    isListening 
+                      ? 'bg-red-600 hover:bg-red-500 text-white pulse-glow' 
+                      : 'bg-[rgba(26,26,46,0.5)] border border-purple-500/30 text-purple-400 hover:bg-purple-600/20'
+                  }`}
+                >
+                  <Mic className="w-5 h-5" />
+                </Button>
+              )}
+              
               <Button
                 data-testid="landing-analyze-button"
                 onClick={handleAnalyze}
