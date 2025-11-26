@@ -12,7 +12,7 @@ const LandingPage = ({ onStartAnalysis }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [stars] = useState(() => createStars(100));
   const [isListening, setIsListening] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(() => 'webkitSpeechRecognition' in window);
   const recognitionRef = React.useRef(null);
   const { setSelectedLocation } = useAnalysisStore();
 
