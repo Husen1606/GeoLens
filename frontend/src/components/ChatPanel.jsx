@@ -1,47 +1,27 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Mic, Volume2, Loader2, MessageSquare } from 'lucide-react';
+import { Send, Mic, Volume2, Loader2, MessageSquare, Globe, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { ScrollArea } from './ui/scroll-area';
 import ReactMarkdown from 'react-markdown';
 import useAnalysisStore from '../store/analysisStore';
 import { sendChatMessage } from '../lib/api';
-import { speakText, stopSpeaking } from '../lib/utils';
+import voiceService, { SUPPORTED_LANGUAGES } from '../lib/voiceService';
 
 const ChatPanel = () => {
   const [message, setMessage] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [showLanguageSelector, setShowLanguageSelector] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState('en-US');
   const scrollRef = useRef(null);
-  const recognitionRef = useRef(null);
   
   const { chatMessages, addChatMessage, sessionId, analysisData } = useAnalysisStore();
 
   useEffect(() => {
-    // Initialize Web Speech API
-    if ('webkitSpeechRecognition' in window) {
-      const recognition = new window.webkitSpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-      
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        setMessage(transcript);
-        setIsListening(false);
-      };
-      
-      recognition.onerror = () => {
-        setIsListening(false);
-      };
-      
-      recognition.onend = () => {
-        setIsListening(false);
-      };
-      
-      recognitionRef.current = recognition;
-    }
-  }, []);
+    // Initialize voice service with default language
+    voiceService.setLanguage(selectedLanguage);
+  }, [selectedLanguage]);
 
   useEffect(() => {
     // Auto-scroll to bottom
@@ -68,6 +48,8 @@ const ChatPanel = () => {
         location: analysisData.location?.display_name,
         dates: analysisData.dates,
         change_percentage: analysisData.stats?.change_percentage,
+        ndvi_before: analysisData.ndvi?.before?.stats?.mean,
+        ndvi_after: analysisData.ndvi?.after?.stats?.mean,
       } : null;
 
       const response = await sendChatMessage(sessionId, userMessage.content, context);
@@ -93,19 +75,42 @@ const ChatPanel = () => {
   };
 
   const toggleListening = () => {
-    if (!recognitionRef.current) return;
-
     if (isListening) {
-      recognitionRef.current.stop();
+      voiceService.stopListening();
       setIsListening(false);
     } else {
-      recognitionRef.current.start();
       setIsListening(true);
+      voiceService.startListening(
+        (transcript) => {
+          setMessage(transcript);
+          setIsListening(false);
+        },
+        (error) => {
+          console.error('Speech recognition error:', error);
+          setIsListening(false);
+        }
+      );
     }
   };
 
   const handleSpeak = (text) => {
-    speakText(text);
+    voiceService.speak(text, selectedLanguage);
+  };
+
+  const handleLanguageChange = (langCode) => {
+    setSelectedLanguage(langCode);
+    voiceService.setLanguage(langCode);
+    setShowLanguageSelector(false);
+  };
+
+  const handleNewChat = () => {
+    // Open in new tab
+    window.open(window.location.href, '_blank');
+  };
+
+  const getCurrentLanguage = () => {
+    const lang = SUPPORTED_LANGUAGES.find(l => l.code === selectedLanguage);
+    return lang ? lang : SUPPORTED_LANGUAGES[0];
   };
 
   return (
@@ -119,19 +124,57 @@ const ChatPanel = () => {
               GeoLens AI
             </h2>
           </div>
-          <Button
-            data-testid="new-chat-button"
-            size="sm"
-            variant="outline"
-            className="border-purple-500/30 text-purple-400 hover:bg-purple-600/20"
-            onClick={() => {
-              if (window.confirm('Start a new chat? Current conversation will be cleared.')) {
-                window.location.reload();
-              }
-            }}
-          >
-            New Chat
-          </Button>
+          <div className="flex items-center gap-2">
+            {/* Language Selector */}
+            <div className="relative">
+              <Button
+                data-testid="language-selector-button"
+                size="sm"
+                variant="outline"
+                className="border-purple-500/30 text-purple-400 hover:bg-purple-600/20 gap-2"
+                onClick={() => setShowLanguageSelector(!showLanguageSelector)}
+              >
+                <Globe className="w-4 h-4" />
+                <span className="text-sm">{getCurrentLanguage().flag}</span>
+              </Button>
+              
+              {showLanguageSelector && (
+                <div className="absolute top-full right-0 mt-2 w-64 glass-card rounded-xl p-2 z-50 max-h-96 overflow-y-auto" data-testid="language-dropdown">
+                  <div className="flex items-center justify-between p-2 border-b border-purple-500/20 mb-2">
+                    <span className="text-sm text-white font-semibold">Select Language</span>
+                    <button onClick={() => setShowLanguageSelector(false)} className="text-gray-400 hover:text-white">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <button
+                      key={lang.code}
+                      data-testid={`lang-${lang.code}`}
+                      onClick={() => handleLanguageChange(lang.code)}
+                      className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${
+                        selectedLanguage === lang.code
+                          ? 'bg-purple-600/30 text-white'
+                          : 'hover:bg-purple-500/20 text-gray-300'
+                      }`}
+                    >
+                      <span className="mr-2">{lang.flag}</span>
+                      <span className="text-sm">{lang.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <Button
+              data-testid="new-chat-button"
+              size="sm"
+              variant="outline"
+              className="border-purple-500/30 text-purple-400 hover:bg-purple-600/20"
+              onClick={handleNewChat}
+            >
+              New Chat
+            </Button>
+          </div>
         </div>
         <p className="text-sm text-gray-400 mt-1">Ask me anything about the analysis</p>
       </div>
@@ -154,7 +197,7 @@ const ChatPanel = () => {
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[80%] rounded-lg p-3 ${
+                  className={`max-w-[85%] rounded-lg p-3 ${
                     msg.role === 'user'
                       ? 'bg-gradient-to-r from-purple-600 to-cyan-500 text-white'
                       : 'glass border border-purple-500/20 text-gray-200'
@@ -205,13 +248,13 @@ const ChatPanel = () => {
             disabled={isSending}
           />
           
-          {recognitionRef.current && (
+          {voiceService.isSupported() && (
             <Button
               data-testid="voice-input-button"
               size="icon"
               variant="outline"
               className={`border-purple-500/30 ${
-                isListening ? 'bg-purple-600 text-white' : 'text-purple-400'
+                isListening ? 'bg-red-600 text-white pulse-glow' : 'text-purple-400'
               }`}
               onClick={toggleListening}
             >
