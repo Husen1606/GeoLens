@@ -73,7 +73,7 @@ const MapView = () => {
         {...viewState}
         onMove={(evt) => setViewState(evt.viewState)}
         style={{ width: '100%', height: '100%' }}
-        mapStyle="https://api.maptiler.com/maps/satellite/style.json?key=get_your_own_OpIi9ZULNHzrESv6T2vL"
+        mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
         data-testid="map-container"
       >
         <NavigationControl position="top-right" />
