@@ -105,14 +105,7 @@ const MainApp = ({ initialQuery }) => {
           setMapBounds(result.data.bounds);
         }
 
-        // Get AI summary from backend
-        // The backend will provide a human-friendly summary automatically
-        // For now, just acknowledge completion
-        addChatMessage({
-          role: 'assistant',
-          content: `Done! I've analyzed ${result.data.location.display_name}. Check out the map, analytics, and NDVI tabs above to see what I found. Feel free to ask me anything about the results!`,
-          timestamp: new Date().toISOString(),
-        });
+        // Don't add another message here - backend will handle AI response via chat endpoint if needed
 
         // Check fallback mode
         if (result.data.meta.fallback) {
