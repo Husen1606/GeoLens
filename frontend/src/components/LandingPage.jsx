@@ -240,22 +240,6 @@ const LandingPage = ({ onStartAnalysis }) => {
             </div>
           )}
         </div>
-
-        {/* Features */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 relative z-10">
-          {[
-            { title: 'Satellite Imagery', desc: 'Before/After visualization from Sentinel Hub' },
-            { title: 'NDVI Analysis', desc: 'Vegetation health and change detection' },
-            { title: 'AI Insights', desc: 'Gemini-powered analysis and chat' },
-          ].map((feature, idx) => (
-            <div key={idx} className="glass-card rounded-xl p-6 text-center hover:border-purple-500/50 transition-all">
-              <h3 className="text-lg font-semibold text-purple-300 mb-2" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                {feature.title}
-              </h3>
-              <p className="text-sm text-gray-400">{feature.desc}</p>
-            </div>
-          ))}
-        </div>
       </div>
     </div>
   );
