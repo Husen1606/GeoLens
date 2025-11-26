@@ -143,23 +143,8 @@ const MainApp = ({ initialQuery }) => {
   return (
     <div className="h-screen flex cosmic-bg" data-testid="main-app">
       {/* Left Panel - Chat */}
-      <div className="w-[35%] border-r border-purple-500/20 p-4 flex flex-col" data-testid="left-panel">
-        <div className="flex-1 mb-4">
-          <ChatPanel />
-        </div>
-        
-        {/* Analyzing Earth status - shown below chat when analyzing */}
-        {isAnalyzing && (
-          <div className="glass-card rounded-xl p-4 border-2 border-purple-500/30" data-testid="analyzing-status">
-            <div className="flex items-center gap-3">
-              <Loader2 className="w-6 h-6 animate-spin text-purple-400" />
-              <div>
-                <p className="text-white font-semibold">Analyzing Earth...</p>
-                <p className="text-gray-400 text-xs">Processing satellite data</p>
-              </div>
-            </div>
-          </div>
-        )}
+      <div className="w-[35%] border-r border-purple-500/20 p-4" data-testid="left-panel">
+        <ChatPanel />
       </div>
 
       {/* Right Panel - Tabs */}
