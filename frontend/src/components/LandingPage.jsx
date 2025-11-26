@@ -143,7 +143,7 @@ const LandingPage = ({ onStartAnalysis }) => {
                 />
               </div>
               
-              {recognitionRef.current && (
+              {speechSupported && (
                 <Button
                   data-testid="landing-voice-button"
                   onClick={toggleListening}
