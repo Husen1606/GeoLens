@@ -153,7 +153,7 @@ const LandingPage = ({ onStartAnalysis }) => {
                   </Button>
                   
                   {showLanguageSelector && (
-                    <div className="absolute top-full right-0 mt-2 w-64 glass-card rounded-xl p-2 z-50 max-h-96 overflow-y-auto" data-testid="landing-language-dropdown">
+                    <div className="absolute top-full right-0 mt-2 w-64 glass-card rounded-xl p-2 z-[9999] max-h-96 overflow-y-auto" data-testid="landing-language-dropdown">
                       <div className="flex items-center justify-between p-2 border-b border-purple-500/20 mb-2">
                         <span className="text-sm text-white font-semibold">Select Language</span>
                         <button onClick={() => setShowLanguageSelector(false)} className="text-gray-400 hover:text-white">
