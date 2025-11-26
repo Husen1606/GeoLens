@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Sparkles, Mic } from 'lucide-react';
+import { Search, Sparkles, Mic, Globe, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { createStars } from '../lib/utils';
 import { searchPlaces } from '../lib/api';
 import useAnalysisStore from '../store/analysisStore';
+import voiceService, { SUPPORTED_LANGUAGES } from '../lib/voiceService';
 
 const LandingPage = ({ onStartAnalysis }) => {
   const [query, setQuery] = useState('');
