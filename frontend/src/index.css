@@ -52,11 +52,7 @@ code {
 
 /* Cosmic background */
 .cosmic-bg {
-  background: 
-    radial-gradient(ellipse at 10% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
-    radial-gradient(ellipse at 90% 80%, rgba(0, 234, 255, 0.08) 0%, transparent 40%),
-    radial-gradient(ellipse at 50% 50%, rgba(255, 211, 105, 0.04) 0%, transparent 50%),
-    linear-gradient(180deg, #0d0d1a 0%, #111122 50%, #1a1a2e 100%);
+  background: #000000;
   position: relative;
   overflow: hidden;
 }
