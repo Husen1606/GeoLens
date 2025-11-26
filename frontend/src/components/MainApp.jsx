@@ -107,7 +107,7 @@ const MainApp = ({ initialQuery }) => {
         }
 
         // Replace loading message with completion message
-        addChatMessage({
+        replaceChatMessage('loading', {
           role: 'assistant',
           content: `Great! I've analyzed ${result.data.location.display_name}. I found ${result.data.stats.change_percentage.toFixed(1)}% land cover change. The vegetation ${(result.data.ndvi.after.stats.mean - result.data.ndvi.before.stats.mean) > 0 ? 'improved' : 'declined'} over this period. Check out the maps and charts above for detailed insights!`,
           timestamp: new Date().toISOString(),
