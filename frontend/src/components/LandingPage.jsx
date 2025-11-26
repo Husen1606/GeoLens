@@ -55,15 +55,33 @@ const LandingPage = ({ onStartAnalysis }) => {
   };
 
   const toggleListening = () => {
-    if (!recognitionRef.current) return;
-
     if (isListening) {
-      recognitionRef.current.stop();
+      voiceService.stopListening();
       setIsListening(false);
     } else {
-      recognitionRef.current.start();
       setIsListening(true);
+      voiceService.startListening(
+        (transcript) => {
+          setQuery(transcript);
+          setIsListening(false);
+        },
+        (error) => {
+          console.error('Speech error:', error);
+          setIsListening(false);
+        }
+      );
     }
+  };
+
+  const handleLanguageChange = (langCode) => {
+    setSelectedLanguage(langCode);
+    voiceService.setLanguage(langCode);
+    setShowLanguageSelector(false);
+  };
+
+  const getCurrentLanguage = () => {
+    const lang = SUPPORTED_LANGUAGES.find(l => l.code === selectedLanguage);
+    return lang ? lang : SUPPORTED_LANGUAGES[0];
   };
 
   return (
