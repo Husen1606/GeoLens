@@ -73,31 +73,7 @@ const MapView = () => {
         {...viewState}
         onMove={(evt) => setViewState(evt.viewState)}
         style={{ width: '100%', height: '100%' }}
-        mapStyle={{
-          version: 8,
-          sources: {
-            'raster-tiles': {
-              type: 'raster',
-              tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-              tileSize: 256
-            },
-            'labels': {
-              type: 'vector',
-              tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-              maxzoom: 14
-            }
-          },
-          layers: [
-            {
-              id: 'satellite',
-              type: 'raster',
-              source: 'raster-tiles',
-              minzoom: 0,
-              maxzoom: 22
-            }
-          ],
-          glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf'
-        }}
+        mapStyle="https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
         data-testid="map-container"
       >
         <NavigationControl position="top-right" />
