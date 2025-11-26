@@ -223,7 +223,7 @@ const LandingPage = ({ onStartAnalysis }) => {
 
           {/* Search dropdown */}
           {showDropdown && searchResults.length > 0 && (
-            <div className="absolute top-full mt-2 w-full glass-card rounded-xl p-2 z-50" data-testid="search-dropdown">
+            <div className="absolute top-full mt-2 w-full glass-card rounded-xl p-2 z-50 max-h-80 overflow-y-auto" data-testid="search-dropdown">
               {searchResults.map((place, idx) => (
                 <button
                   key={idx}
