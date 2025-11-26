@@ -128,10 +128,15 @@ const AnalyticsView = () => {
               <YAxis stroke="#9ca3af" />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: 'rgba(26, 26, 46, 0.9)',
-                  border: '1px solid rgba(168, 85, 247, 0.3)',
+                  backgroundColor: 'rgba(26, 26, 46, 0.95)',
+                  border: '1px solid rgba(168, 85, 247, 0.5)',
                   borderRadius: '8px',
+                  color: '#fff',
+                  padding: '8px 12px',
+                  zIndex: 1000,
                 }}
+                labelStyle={{ color: '#a855f7' }}
+                itemStyle={{ color: '#e5e7eb' }}
               />
               <Bar dataKey="before" fill="#00eaff" name="Before" />
               <Bar dataKey="after" fill="#a855f7" name="After" />
