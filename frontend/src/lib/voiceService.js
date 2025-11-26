@@ -1,5 +1,6 @@
 // Multilingual voice service for speech recognition and synthesis
 
+// Only languages with reliable browser TTS support
 const SUPPORTED_LANGUAGES = [
   { code: 'en-US', name: 'English (US)', flag: '🇺🇸' },
   { code: 'en-GB', name: 'English (UK)', flag: '🇬🇧' },
@@ -7,13 +8,10 @@ const SUPPORTED_LANGUAGES = [
   { code: 'fr-FR', name: 'French', flag: '🇫🇷' },
   { code: 'de-DE', name: 'German', flag: '🇩🇪' },
   { code: 'it-IT', name: 'Italian', flag: '🇮🇹' },
-  { code: 'pt-BR', name: 'Portuguese', flag: '🇧🇷' },
-  { code: 'ru-RU', name: 'Russian', flag: '🇷🇺' },
+  { code: 'pt-PT', name: 'Portuguese', flag: '🇵🇹' },
   { code: 'ja-JP', name: 'Japanese', flag: '🇯🇵' },
-  { code: 'ko-KR', name: 'Korean', flag: '🇰🇷' },
   { code: 'zh-CN', name: 'Chinese', flag: '🇨🇳' },
   { code: 'hi-IN', name: 'Hindi', flag: '🇮🇳' },
-  { code: 'ar-SA', name: 'Arabic', flag: '🇸🇦' },
 ];
 
 class VoiceService {
