@@ -203,88 +203,40 @@ const MapView = () => {
         </Button>
       </div>
 
-      {/* Floating controls - only show when toggled */}
+      {/* Compact Floating controls */}
       {showControls && (
-        <Card className="absolute top-16 left-4 bg-black/90 border-white/20 p-4 space-y-3 z-10" data-testid="map-controls">
-          <div className="text-sm font-semibold text-white mb-2">
-            Layer Controls
-          </div>
-          
-          <div className="space-y-2">
+        <Card className="absolute top-16 left-4 bg-black/95 border-white/20 p-2 z-10 w-40" data-testid="map-controls">
+          <div className="space-y-1">
             <Button
-              data-testid="toggle-image-overlay-button"
+              data-testid="toggle-image-button"
               size="sm"
-              variant="outline"
-              className={`w-full justify-start ${showImageOverlay ? 'bg-white/20 border-white/40 text-white' : 'border-white/20 text-white/70'}`}
-              onClick={() => setShowImageOverlay(!showImageOverlay)}
+              variant="ghost"
+              className="w-full justify-start text-xs h-8 text-white hover:bg-white/10"
+              onClick={() => setShowBefore(!showBefore)}
             >
-              <ImageIcon className="w-4 h-4 mr-2" />
-              Satellite Image
+              {showBefore ? 'Before' : 'After'}
             </Button>
-
-            {showImageOverlay && (
-              <Button
-                data-testid="toggle-image-button"
-                size="sm"
-                variant="outline"
-                className="w-full justify-start border-white/20 text-cyan-400 ml-4"
-                onClick={() => setShowBefore(!showBefore)}
-              >
-                <ImageIcon className="w-4 h-4 mr-2" />
-                {showBefore ? 'Before' : 'After'}
-              </Button>
-            )}
             
             <Button
               data-testid="toggle-mask-button"
               size="sm"
-              variant="outline"
-              className={`w-full justify-start ${showMask ? 'bg-white/20 border-white/40 text-white' : 'border-white/20 text-white/70'}`}
+              variant="ghost"
+              className="w-full justify-start text-xs h-8 text-white hover:bg-white/10"
               onClick={() => setShowMask(!showMask)}
             >
-              <Layers className="w-4 h-4 mr-2" />
-              Change Mask
+              Mask {showMask ? 'ON' : 'OFF'}
             </Button>
             
             <Button
               data-testid="toggle-polygons-button"
               size="sm"
-              variant="outline"
-              className={`w-full justify-start ${showPolygons ? 'bg-white/20 border-white/40 text-white' : 'border-white/20 text-white/70'}`}
+              variant="ghost"
+              className="w-full justify-start text-xs h-8 text-white hover:bg-white/10"
               onClick={() => setShowPolygons(!showPolygons)}
             >
-              <Layers className="w-4 h-4 mr-2" />
-              Polygons
+              Polygons {showPolygons ? 'ON' : 'OFF'}
             </Button>
           </div>
-
-          {showMask && (
-            <div className="pt-2">
-              <label className="text-xs text-white/70 mb-2 block">
-                Mask Opacity: {Math.round(maskOpacity * 100)}%
-              </label>
-              <Slider
-                data-testid="opacity-slider"
-                value={[maskOpacity]}
-                onValueChange={([value]) => setMaskOpacity(value)}
-                min={0}
-                max={1}
-                step={0.1}
-                className="w-full"
-              />
-            </div>
-          )}
-
-          <Button
-            data-testid="download-data-button"
-            size="sm"
-            variant="outline"
-            className="w-full justify-start border-cyan-500/30 text-cyan-400"
-            onClick={handleDownload}
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Download Data
-          </Button>
         </Card>
       )}
 
