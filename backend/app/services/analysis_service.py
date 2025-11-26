@@ -197,18 +197,15 @@ class AnalysisService:
             # Normalize to 0-255
             diff_normalized = ((diff + 1) / 2 * 255).astype(np.uint8)
             
-            # Apply colormap - use JET which goes from red (low) to green/blue (high)
+            # Apply colormap - use JET
             colored = cv2.applyColorMap(diff_normalized, cv2.COLORMAP_JET)
             colored = cv2.cvtColor(colored, cv2.COLOR_BGR2RGB)
             
             return colored
         except Exception as e:
             logger.error(f"Error creating NDVI difference: {e}")
-            # Return a fallback colored image
-            h, w = diff.shape if 'diff' in locals() else (256, 256)
+            h, w = ndvi_before.shape if len(ndvi_before.shape) == 2 else (256, 256)
             fallback = np.zeros((h, w, 3), dtype=np.uint8)
-            if 'diff_normalized' in locals():
-                fallback[:,:,1] = diff_normalized  # Green channel
             return fallback
 
     def generate_fallback_data(self, bbox: Dict) -> Dict:
