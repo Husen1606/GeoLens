@@ -226,7 +226,7 @@ const LandingPage = ({ onStartAnalysis }) => {
         </div>
 
         {/* Features */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 relative z-10">
           {[
             { title: 'Satellite Imagery', desc: 'Before/After visualization from Sentinel Hub' },
             { title: 'NDVI Analysis', desc: 'Vegetation health and change detection' },
