@@ -187,6 +187,20 @@ code {
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
 }
 
+.recharts-tooltip-wrapper {
+  z-index: 9999 !important;
+  pointer-events: none;
+}
+
+.recharts-default-tooltip {
+  z-index: 9999 !important;
+  background: rgba(26, 26, 46, 0.98) !important;
+  border: 1px solid rgba(168, 85, 247, 0.5) !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+
 /* Floating animation */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
