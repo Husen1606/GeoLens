@@ -7,9 +7,9 @@ logger = logging.getLogger(__name__)
 
 class ChatService:
     def __init__(self):
-        self.api_key = os.getenv('EMERGENT_LLM_KEY')
+        self.api_key = os.getenv('GEMINI_API_KEY')
         if not self.api_key:
-            logger.warning("EMERGENT_LLM_KEY not found in environment")
+            logger.warning("GEMINI_API_KEY not found in environment")
     
     async def get_analysis_summary(self, session_id: str, analysis_data: Dict[str, Any]) -> str:
         """Generate AI summary of analysis results using Gemini"""
