@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Loader2, AlertCircle, Map, BarChart3, Leaf } from 'lucide-react';
+import { Loader2, AlertCircle, Map, BarChart3, Leaf, Building2 } from 'lucide-react';
 import { Alert, AlertDescription } from './ui/alert';
 import ChatPanel from './ChatPanel';
 import MapView from './MapView';
 import AnalyticsView from './AnalyticsView';
 import NDVIView from './NDVIView';
+import GovernmentSchemesView from './GovernmentSchemesView';
 import useAnalysisStore from '../store/analysisStore';
 import { getAnalysisPreview, runAnalysis, checkHealth } from '../lib/api';
 import { v4 as uuidv4 } from 'uuid';
