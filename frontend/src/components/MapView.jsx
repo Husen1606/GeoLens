@@ -5,10 +5,13 @@ import { Layers, Image as ImageIcon, Download, Settings, X, MapPin, TrendingUp }
 import { Button } from './ui/button';
 import { Slider } from './ui/slider';
 import { Card } from './ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import useAnalysisStore from '../store/analysisStore';
+import HotspotsMapView from './map/HotspotsMapView';
 
 const MapView = () => {
   const { analysisData, mapCenter, mapBounds } = useAnalysisStore();
+  const [mapTab, setMapTab] = useState('citywise');
   const [viewState, setViewState] = useState({
     longitude: 78.9629,  // India center
     latitude: 20.5937,
