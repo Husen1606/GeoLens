@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Map, Source, Layer, NavigationControl } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Layers, Image as ImageIcon, Download, Settings, X } from 'lucide-react';
+import { Layers, Image as ImageIcon, Download, Settings, X, MapPin, TrendingUp } from 'lucide-react';
 import { Button } from './ui/button';
 import { Slider } from './ui/slider';
 import { Card } from './ui/card';
