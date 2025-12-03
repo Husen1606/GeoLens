@@ -19,6 +19,7 @@ from app.services.geospatial_service import GeospatialService
 from app.services.analysis_service import AnalysisService
 from app.services.chat_service import ChatService
 from app.services.tts_service import TTSService
+from app.services.llm_service import llm_service
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
