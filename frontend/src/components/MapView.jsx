@@ -250,9 +250,9 @@ const MapView = () => {
         </Card>
       )}
 
-      {/* Location info */}
+      {/* Location info & Hotspots */}
       {analysisData && (
-        <Card className="absolute bottom-4 left-4 bg-black/90 border-white/20 p-4 z-10" data-testid="location-info">
+        <Card className="absolute bottom-4 left-4 bg-black/90 border-white/20 p-4 z-10 max-w-sm" data-testid="location-info">
           <div className="text-sm text-gray-300">
             <div className="font-semibold text-white mb-1">
               {analysisData.location.display_name}
@@ -262,6 +262,41 @@ const MapView = () => {
             </div>
             <div className="text-xs text-cyan-400 mt-2">
               {analysisData.dates.before} → {analysisData.dates.after}
+            </div>
+
+            {/* Change Hotspots Section */}
+            <div className="mt-4 pt-3 border-t border-white/10">
+              <div className="text-xs font-semibold text-white mb-2">Change Hotspots</div>
+              
+              {/* Most Changed Areas */}
+              <div className="mb-2">
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                  <span className="text-xs text-gray-400">Most Changed:</span>
+                </div>
+                <div className="text-xs text-red-400 ml-4">
+                  {analysisData.stats.change_percentage > 15 ? 'High impact zones detected' 
+                   : analysisData.stats.change_percentage > 8 ? 'Moderate change areas'
+                   : 'Low change intensity'}
+                </div>
+                <div className="text-xs text-gray-500 ml-4">
+                  {analysisData.stats.changed_pixels.toLocaleString()} pixels affected
+                </div>
+              </div>
+
+              {/* Stable Zones */}
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <span className="text-xs text-gray-400">Stable Zones:</span>
+                </div>
+                <div className="text-xs text-green-400 ml-4">
+                  {((100 - analysisData.stats.change_percentage)).toFixed(1)}% unchanged
+                </div>
+                <div className="text-xs text-gray-500 ml-4">
+                  {analysisData.stats.unchanged_pixels.toLocaleString()} pixels stable
+                </div>
+              </div>
             </div>
           </div>
         </Card>
