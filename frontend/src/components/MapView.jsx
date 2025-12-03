@@ -70,8 +70,22 @@ const MapView = () => {
   };
 
   return (
-    <div className="h-full w-full relative rounded-xl overflow-hidden" data-testid="map-view">
-      <Map
+    <div className="h-full w-full" data-testid="map-view">
+      <Tabs value={mapTab} onValueChange={setMapTab} className="h-full flex flex-col">
+        <TabsList className="glass border-purple-500/20 mb-2 w-fit">
+          <TabsTrigger value="citywise" className="data-[state=active]:bg-purple-600">
+            <MapPin className="w-4 h-4 mr-2" />
+            Citywise
+          </TabsTrigger>
+          <TabsTrigger value="hotspots" className="data-[state=active]:bg-purple-600">
+            <TrendingUp className="w-4 h-4 mr-2" />
+            Hotspots
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="citywise" className="flex-1 m-0">
+          <div className="h-full w-full relative rounded-xl overflow-hidden">
+            <Map
         ref={mapRef}
         {...viewState}
         onMove={(evt) => setViewState(evt.viewState)}
