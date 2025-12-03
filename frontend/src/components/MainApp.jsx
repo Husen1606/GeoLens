@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Loader2, AlertCircle, Map, BarChart3, Leaf } from 'lucide-react';
 import { Alert, AlertDescription } from './ui/alert';
@@ -28,6 +28,9 @@ const MainApp = ({ initialQuery }) => {
     setActiveTab,
   } = useAnalysisStore();
 
+  // Ref to prevent duplicate analysis on mount (handles React.StrictMode double-mount)
+  const analysisInitiatedRef = useRef(false);
+
   useEffect(() => {
     // Initialize session
     setSessionId(uuidv4());
@@ -44,8 +47,9 @@ const MainApp = ({ initialQuery }) => {
         setError('Unable to connect to backend');
       });
 
-    // Start analysis if initialQuery provided
-    if (initialQuery) {
+    // Start analysis if initialQuery provided (only once)
+    if (initialQuery && !analysisInitiatedRef.current) {
+      analysisInitiatedRef.current = true;
       handleAnalyze(initialQuery);
     }
   }, []);
