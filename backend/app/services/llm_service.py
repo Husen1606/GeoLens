@@ -22,6 +22,7 @@ class LLMService:
     
     def create_chat_instance(self, session_id: str, system_message: str) -> LlmChat:
         """Create a new LLM chat instance"""
+        self._ensure_api_key()
         chat = LlmChat(
             api_key=self.api_key,
             session_id=session_id,
