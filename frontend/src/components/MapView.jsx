@@ -327,6 +327,13 @@ const MapView = () => {
           </p>
         </Card>
       )}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="hotspots" className="flex-1 m-0">
+          <HotspotsMapView />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
