@@ -28,8 +28,8 @@ class LLMService:
             session_id=session_id,
             system_message=system_message
         )
-        # Use Gemini 2.5 Pro
-        chat.with_model("gemini", "gemini-2.5-pro-preview-05-06")
+        # Use Gemini 2.0 Flash (latest stable)
+        chat.with_model("gemini", "gemini-2.0-flash")
         return chat
     
     async def generate_analysis_insight(
