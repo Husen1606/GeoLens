@@ -68,7 +68,8 @@ const LandingPage = ({ onStartAnalysis }) => {
         (error) => {
           console.error('Speech error:', error);
           setIsListening(false);
-        }
+        },
+        selectedLanguage  // Pass the selected language explicitly
       );
     }
   };
