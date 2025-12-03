@@ -361,6 +361,19 @@ async def text_to_speech(request: TTSRequest):
         logger.error(f"TTS error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@api_router.post("/v1/government-schemes")
+async def get_government_schemes(location_data: dict, analysis_data: dict):
+    """Generate government schemes information based on location and analysis"""
+    try:
+        schemes = await llm_service.generate_government_schemes(
+            location_data,
+            analysis_data
+        )
+        return schemes
+    except Exception as e:
+        logger.error(f"Government schemes error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # Include router
 app.include_router(api_router)
 
