@@ -11,9 +11,14 @@ class LLMService:
     """Service for handling LLM-powered chat and content generation"""
     
     def __init__(self):
-        self.api_key = os.getenv("GEMINI_API_KEY")
+        self.api_key = None
+    
+    def _ensure_api_key(self):
+        """Lazy load API key from environment"""
         if not self.api_key:
-            raise ValueError("GEMINI_API_KEY not found in environment variables")
+            self.api_key = os.getenv("GEMINI_API_KEY")
+            if not self.api_key:
+                raise ValueError("GEMINI_API_KEY not found in environment variables")
     
     def create_chat_instance(self, session_id: str, system_message: str) -> LlmChat:
         """Create a new LLM chat instance"""
