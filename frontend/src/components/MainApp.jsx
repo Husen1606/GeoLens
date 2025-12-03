@@ -196,6 +196,14 @@ const MainApp = ({ initialQuery }) => {
                     <Leaf className="w-4 h-4 mr-2" />
                     NDVI
                   </TabsTrigger>
+                  <TabsTrigger
+                    value="schemes"
+                    data-testid="schemes-tab"
+                    className="data-[state=active]:bg-purple-600 data-[state=active]:text-white"
+                  >
+                    <Building2 className="w-4 h-4 mr-2" />
+                    Gov Schemes
+                  </TabsTrigger>
                 </TabsList>
 
                 <div className="flex-1 overflow-hidden">
@@ -207,6 +215,9 @@ const MainApp = ({ initialQuery }) => {
                   </TabsContent>
                   <TabsContent value="ndvi" className="h-full m-0">
                     <NDVIView />
+                  </TabsContent>
+                  <TabsContent value="schemes" className="h-full m-0">
+                    <GovernmentSchemesView />
                   </TabsContent>
                 </div>
               </Tabs>
