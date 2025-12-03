@@ -88,7 +88,8 @@ const ChatPanel = () => {
         (error) => {
           console.error('Speech recognition error:', error);
           setIsListening(false);
-        }
+        },
+        selectedLanguage  // Pass the selected language explicitly
       );
     }
   };
