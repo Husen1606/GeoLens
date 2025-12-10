@@ -1,5 +1,5 @@
 // Hotspot utilities - process polygons into ranked hotspots
-import centroid from '@turf/centroid';
+import { centroid } from '@turf/turf';
 
 export const processHotspots = (polygons, changePercentage, ndviBefore, ndviAfter) => {
   if (!polygons?.features?.length) return [];
