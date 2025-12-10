@@ -141,6 +141,14 @@ const HotspotsMapView = () => {
           ref={mapRef}
           {...viewState}
           onMove={evt => setViewState(evt.viewState)}
+          onLoad={(evt) => {
+            // Prevent getSky error by ensuring compatibility
+            const map = evt.target;
+            if (map && typeof map.getSky === 'undefined') {
+              map.getSky = () => ({});
+              map.setSky = () => {};
+            }
+          }}
           style={{ width: '100%', height: '100%' }}
           mapStyle="https://api.maptiler.com/maps/hybrid/style.json?key=get_your_own_key"
         >
