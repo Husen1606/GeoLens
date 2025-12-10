@@ -201,20 +201,18 @@ const HotspotsMapView = () => {
 
           {/* Hotspot Markers */}
           {hotspots.map((h) => (
-            <div
+            <Marker
               key={`marker-${h.id}`}
-              style={{
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                pointerEvents: 'none',
-              }}
+              longitude={h.coords[0]}
+              latitude={h.coords[1]}
+              anchor="bottom"
             >
               <MapPin
-                className="w-5 h-5"
+                className="w-5 h-5 cursor-pointer"
                 style={{ color: h.color }}
+                onClick={() => zoomToHotspot(h)}
               />
-            </div>
+            </Marker>
           ))}
         </Map>
 
