@@ -1,10 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Map, Source, Layer, NavigationControl, Marker } from 'react-map-gl/maplibre';
+import maplibregl from 'maplibre-gl';
 import { MapPin, TrendingUp, Maximize2 } from 'lucide-react';
 import { Card } from '../ui/card';
 import { Button } from '../ui/button';
 import useAnalysisStore from '../../store/analysisStore';
 import { processHotspots, reverseGeocode } from '../../lib/hotspotUtils';
+
+// Global fix for getSky compatibility issue
+if (typeof maplibregl !== 'undefined' && maplibregl.Map && !maplibregl.Map.prototype.getSky) {
+  maplibregl.Map.prototype.getSky = function() { return {}; };
+  maplibregl.Map.prototype.setSky = function() {};
+}
 
 const HotspotsMapView = () => {
   const { analysisData } = useAnalysisStore();
