@@ -170,7 +170,7 @@ frontend:
     status_history:
       - working: true
         agent: "main"
-        comment: "Fixed Marker component import from react-map-gl/maplibre. Replaced DIV-based markers with proper Marker components that include longitude/latitude props. Markers now render correctly on map with click handlers."
+        comment: "Fixed Marker component import from react-map-gl/maplibre. Replaced DIV-based markers with proper Marker components that include longitude/latitude props. Markers now render correctly on map with click handlers. Added onLoad handler to fix getSky runtime error."
 
   - task: "hotspotUtils - Turf import fixed"
     implemented: true
