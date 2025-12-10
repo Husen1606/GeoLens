@@ -242,3 +242,9 @@ agent_communication:
       
       Ready for testing. The Hotspots feature processes polygons from analysis data,
       ranks them by change percentage, assigns colors, and displays them on an interactive map.
+      
+      🔧 Runtime Error Fixed:
+      - Fixed "map.getSky is not a function" error
+      - Added onLoad handlers to both MapView and HotspotsMapView
+      - Polyfill for getSky/setSky methods for compatibility
+      - No console errors detected
