@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Map, Source, Layer, NavigationControl } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import maplibregl from 'maplibre-gl';
 import { Layers, Image as ImageIcon, Download, Settings, X, MapPin, TrendingUp } from 'lucide-react';
 import { Button } from './ui/button';
 import { Slider } from './ui/slider';
@@ -8,6 +9,15 @@ import { Card } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import useAnalysisStore from '../store/analysisStore';
 import HotspotsMapView from './map/HotspotsMapView';
+
+// Global fix for getSky compatibility issue
+if (typeof maplibregl !== 'undefined' && maplibregl.Map) {
+  const originalOnAdd = maplibregl.Map.prototype._onStyleLoad;
+  if (originalOnAdd && !maplibregl.Map.prototype.getSky) {
+    maplibregl.Map.prototype.getSky = function() { return {}; };
+    maplibregl.Map.prototype.setSky = function() {};
+  }
+}
 
 const MapView = () => {
   const { analysisData, mapCenter, mapBounds } = useAnalysisStore();
