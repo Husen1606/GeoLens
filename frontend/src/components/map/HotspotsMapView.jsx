@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Map, Source, Layer, NavigationControl } from 'react-map-gl/maplibre';
+import { Map, Source, Layer, NavigationControl, Marker } from 'react-map-gl/maplibre';
 import { MapPin, TrendingUp, Maximize2 } from 'lucide-react';
 import { Card } from '../ui/card';
 import { Button } from '../ui/button';
