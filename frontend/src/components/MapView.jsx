@@ -89,6 +89,14 @@ const MapView = () => {
         ref={mapRef}
         {...viewState}
         onMove={(evt) => setViewState(evt.viewState)}
+        onLoad={(evt) => {
+          // Prevent getSky error by ensuring compatibility
+          const map = evt.target;
+          if (map && typeof map.getSky === 'undefined') {
+            map.getSky = () => ({});
+            map.setSky = () => {};
+          }
+        }}
         style={{ width: '100%', height: '100%' }}
         mapStyle={{
           version: 8,
