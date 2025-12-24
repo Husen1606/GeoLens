@@ -137,9 +137,9 @@ class GeospatialService:
         """Find cloud-free dates using Sentinel Hub Catalog"""
         try:
             if not self.sh_config:
-                # Return sample dates in fallback mode
+                # Return sample dates in fallback mode - 5 years apart
                 date_after = (datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d')
-                date_before = (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d')
+                date_before = (datetime.now() - timedelta(days=1825)).strftime('%Y-%m-%d')  # 5 years
                 return date_before, date_after
             
             catalog = SentinelHubCatalog(config=self.sh_config)
@@ -164,17 +164,17 @@ class GeospatialService:
                 date_after = sorted_results[0]['properties']['datetime'][:10]
                 date_before = sorted_results[-1]['properties']['datetime'][:10]
             else:
-                # Fallback to default dates
+                # Fallback to default dates - 5 years apart
                 date_after = (datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d')
-                date_before = (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d')
+                date_before = (datetime.now() - timedelta(days=1825)).strftime('%Y-%m-%d')  # 5 years
             
             return date_before, date_after
             
         except Exception as e:
             logger.warning(f"Error finding cloud-free dates: {e}")
-            # Return reasonable defaults
+            # Return reasonable defaults - 5 years apart
             date_after = (datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d')
-            date_before = (datetime.now() - timedelta(days=365)).strftime('%Y-%m-%d')
+            date_before = (datetime.now() - timedelta(days=1825)).strftime('%Y-%m-%d')  # 5 years
             return date_before, date_after
 
     def get_satellite_image(self, bbox: BBox, date: str, resolution: int = 10) -> Optional[np.ndarray]:
