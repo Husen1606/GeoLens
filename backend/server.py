@@ -135,10 +135,12 @@ async def analyze(request: AnalyzeRequest):
         if request.date_before and request.date_after:
             date_before = request.date_before
             date_after = request.date_after
+            logger.info(f"Using provided dates: {date_before} -> {date_after}")
         else:
             date_before, date_after = geo_service.find_cloud_free_dates(bbox)
+            logger.info(f"Auto-detected dates: {date_before} -> {date_after}")
         
-        logger.info(f"Dates: {date_before} -> {date_after}")
+        logger.info(f"Final dates being used: {date_before} -> {date_after}")
         
         # Check if we need fallback mode
         use_fallback = geo_service.fallback_mode or not geo_service.sh_config
