@@ -49,10 +49,34 @@ const HotspotsMapView = () => {
         coords,
         feature,
         id: h.id || `hotspot-${idx}`,
+        name: null, // Will be geocoded
       };
     });
 
     setHotspots(enhancedHotspots);
+
+    // Geocode hotspot names asynchronously
+    enhancedHotspots.forEach(async (hotspot, idx) => {
+      try {
+        const name = await reverseGeocode(hotspot.coords[1], hotspot.coords[0]);
+        setHotspots(prev => 
+          prev.map(h => 
+            h.id === hotspot.id 
+              ? { ...h, name: name || `Hotspot ${idx + 1}` }
+              : h
+          )
+        );
+      } catch (error) {
+        console.error('Geocoding error:', error);
+        setHotspots(prev => 
+          prev.map(h => 
+            h.id === hotspot.id 
+              ? { ...h, name: `Hotspot ${idx + 1}` }
+              : h
+          )
+        );
+      }
+    });
 
     // Set initial map center
     if (analysisData.location) {
