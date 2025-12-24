@@ -4,7 +4,10 @@ import { centroid } from '@turf/turf';
 export const processHotspots = (polygons, changePercentage, ndviBefore, ndviAfter) => {
   if (!polygons?.features?.length) return [];
 
-  return polygons.features.map((feature, idx) => {
+  // Define 5 distinct colors from most changed to least changed
+  const colors = ['#ef4444', '#f97316', '#eab308', '#84cc16', '#22c55e'];
+
+  const allHotspots = polygons.features.map((feature, idx) => {
     const center = centroid(feature);
     const coords = center.geometry.coordinates;
     
@@ -16,13 +19,6 @@ export const processHotspots = (polygons, changePercentage, ndviBefore, ndviAfte
     const variance = (Math.random() - 0.5) * changePercentage * 0.4;
     const hotspotChange = Math.max(0.1, changePercentage + variance);
     
-    // Color based on change intensity
-    let color;
-    if (hotspotChange > 15) color = '#ef4444'; // red
-    else if (hotspotChange > 8) color = '#f97316'; // orange
-    else if (hotspotChange > 4) color = '#eab308'; // yellow
-    else color = '#84cc16'; // green
-    
     return {
       id: `hotspot-${idx}`,
       name: null, // Will be geocoded
@@ -30,10 +26,15 @@ export const processHotspots = (polygons, changePercentage, ndviBefore, ndviAfte
       changePercent: hotspotChange,
       area: area,
       ndviChange: ndviAfter - ndviBefore,
-      color: color,
       feature: feature,
     };
   }).sort((a, b) => b.changePercent - a.changePercent);
+
+  // Limit to top 5 hotspots and assign distinct colors
+  return allHotspots.slice(0, 5).map((hotspot, idx) => ({
+    ...hotspot,
+    color: colors[idx],
+  }));
 };
 
 const calculatePolygonArea = (coords) => {
