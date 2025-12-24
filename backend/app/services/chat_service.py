@@ -114,9 +114,15 @@ Use emojis occasionally when it feels natural. Show genuine interest in what the
                 api_key=self.api_key,
                 session_id=session_id,
                 system_message=system_msg
-            ).with_model("gemini", "gemini-2.0-flash")
+            )
             
-            logger.info("Sending message to LLM...")
+            # Use appropriate model based on provider
+            if self.provider == "openrouter":
+                chat = chat.with_model("openai", "google/gemini-2.0-flash-exp:free", base_url="https://openrouter.ai/api/v1")
+            else:
+                chat = chat.with_model("gemini", "gemini-2.0-flash")
+            
+            logger.info(f"Sending message to LLM via {self.provider}...")
             message = UserMessage(text=user_message)
             response = await chat.send_message(message)
             
