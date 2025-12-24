@@ -137,7 +137,7 @@ Keep responses concise but engaging (2-4 sentences). Use emojis occasionally whe
         """Chat with user about analysis results"""
         try:
             if not self.api_key:
-                logger.error("No GEMINI_API_KEY found")
+                logger.error("No API key found")
                 return "Hey! I'd love to chat, but I need an API key to work. Please check your environment settings!"
             
             logger.info(f"Chat request - Session: {session_id}, Message: {user_message[:50]}...")
@@ -156,33 +156,40 @@ Use emojis occasionally when it feels natural. Show genuine interest in what the
                 ndvi_after = context.get('ndvi_after', 0)
                 system_msg += f"\n\nContext: We're looking at {location}. The area changed by {change_pct:.1f}% and vegetation went from NDVI {ndvi_before:.3f} to {ndvi_after:.3f}."
             
-            logger.info("Initializing LlmChat...")
-            chat = LlmChat(
-                api_key=self.api_key,
-                session_id=session_id,
-                system_message=system_msg
-            )
-            
-            # Use appropriate model based on provider
+            # Use OpenRouter directly if available
             if self.provider == "openrouter":
-                # For OpenRouter, use openai provider without base_url parameter
-                chat = chat.with_model("openai", "google/gemini-2.0-flash-exp:free")
+                logger.info("Sending message to OpenRouter...")
+                response = await self._call_openrouter(
+                    messages=[{"role": "user", "content": user_message}],
+                    system_message=system_msg
+                )
+                
+                if not response or response.strip() == "":
+                    logger.warning("Empty response from OpenRouter")
+                    return "Hmm, I got your question but I'm having trouble formulating a good answer. Could you try rephrasing it?"
+                
+                return response
             else:
-                chat = chat.with_model("gemini", "gemini-2.0-flash")
-            
-            logger.info(f"Sending message to LLM via {self.provider}...")
-            message = UserMessage(text=user_message)
-            response = await chat.send_message(message)
-            
-            logger.info(f"LLM response received: {response[:100] if response else 'None'}...")
-            
-            if not response or response.strip() == "":
-                logger.warning("Empty response from LLM")
-                return "Hmm, I got your question but I'm having trouble formulating a good answer. Could you try rephrasing it?"
-            
-            return response
+                # Use emergentintegrations for Gemini
+                logger.info("Initializing LlmChat for Gemini...")
+                chat = LlmChat(
+                    api_key=self.api_key,
+                    session_id=session_id,
+                    system_message=system_msg
+                ).with_model("gemini", "gemini-2.0-flash")
+                
+                logger.info("Sending message to Gemini...")
+                message = UserMessage(text=user_message)
+                response = await chat.send_message(message)
+                
+                logger.info(f"Gemini response received: {response[:100] if response else 'None'}...")
+                
+                if not response or response.strip() == "":
+                    logger.warning("Empty response from Gemini")
+                    return "Hmm, I got your question but I'm having trouble formulating a good answer. Could you try rephrasing it?"
+                
+                return response
             
         except Exception as e:
             logger.error(f"Error in chat: {str(e)}", exc_info=True)
-            # Return a more helpful error message
-            return f"I'm having trouble connecting right now. This might be a temporary issue with my AI service. Could you try again in a moment?"
+            return "I'm having trouble connecting right now. This might be a temporary issue with my AI service. Could you try again in a moment?"
