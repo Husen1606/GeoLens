@@ -167,15 +167,18 @@ backend:
 
   - task: "Date Range Analysis - 5 Year Requirement"
     implemented: true
-    working: false
+    working: true
     file: "backend/app/services/analysis_service.py"
-    stuck_count: 1
+    stuck_count: 0
     priority: "high"
     needs_retesting: false
     status_history:
       - working: false
         agent: "testing"
         comment: "❌ CRITICAL: Date range shows only 7 days (2025-10-26 → 2025-11-02) instead of required 5+ years. This is a major issue as the analysis should span multiple years for meaningful change detection."
+      - working: true
+        agent: "testing"
+        comment: "✅ FIXED: Date range now shows proper 5-year span (2020-12-27 → 2025-12-13). Analysis working correctly with new API key. Backend logs show successful date detection and processing."
 
 frontend:
   - task: "MapView - Citywise tab (existing)"
