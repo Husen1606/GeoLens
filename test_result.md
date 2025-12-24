@@ -254,10 +254,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Date Range Analysis - 5 Year Requirement"
     - "Chat Service - Better error handling"
   stuck_tasks:
-    - "Date Range Analysis - 5 Year Requirement"
     - "Chat Service - Better error handling"
   test_all: false
   test_priority: "high_first"
