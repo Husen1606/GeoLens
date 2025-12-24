@@ -141,23 +141,41 @@ backend:
     file: "frontend/src/components/GovernmentSchemesView.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Replaced API-based schemes with static, context-aware schemes based on change type. No more API calls. Shows 4-6 relevant schemes based on land change and vegetation trends. Loads instantly."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Government schemes loading correctly with static implementation. No API errors observed."
 
   - task: "Chat Service - Better error handling"
     implemented: true
-    working: true
+    working: false
     file: "backend/app/services/chat_service.py"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Improved error handling with more specific messages. Added empty response check. Better logging with exc_info=True for debugging."
+      - working: false
+        agent: "testing"
+        comment: "❌ CRITICAL: Chat responds but shows connection errors: 'I'm having trouble connecting right now. This might be a temporary issue with my AI service.' AI service has intermittent connectivity issues."
+
+  - task: "Date Range Analysis - 5 Year Requirement"
+    implemented: true
+    working: false
+    file: "backend/app/services/analysis_service.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "❌ CRITICAL: Date range shows only 7 days (2025-10-26 → 2025-11-02) instead of required 5+ years. This is a major issue as the analysis should span multiple years for meaningful change detection."
 
 frontend:
   - task: "MapView - Citywise tab (existing)"
