@@ -43,7 +43,8 @@ Keep responses concise but engaging (2-4 sentences). Use emojis occasionally whe
             
             # Use appropriate model based on provider
             if self.provider == "openrouter":
-                chat = chat.with_model("openai", "google/gemini-2.0-flash-exp:free", base_url="https://openrouter.ai/api/v1")
+                # For OpenRouter, use openai provider without base_url parameter
+                chat = chat.with_model("openai", "google/gemini-2.0-flash-exp:free")
             else:
                 chat = chat.with_model("gemini", "gemini-2.0-flash")
             
@@ -90,7 +91,7 @@ Give me a friendly 2-3 sentence summary that a normal person (not a scientist) w
             
         except Exception as e:
             logger.error(f"Error generating analysis summary: {e}")
-            return "Oops! My analysis brain hiccuped. The data's all here though - feel free to ask me anything about it!"
+            return "Oops! My analysis brain hiccupped. The data's all here though - feel free to ask me anything about it!"
     
     async def chat_with_context(self, session_id: str, user_message: str, context: Optional[Dict] = None) -> str:
         """Chat with user about analysis results"""
@@ -124,7 +125,8 @@ Use emojis occasionally when it feels natural. Show genuine interest in what the
             
             # Use appropriate model based on provider
             if self.provider == "openrouter":
-                chat = chat.with_model("openai", "google/gemini-2.0-flash-exp:free", base_url="https://openrouter.ai/api/v1")
+                # For OpenRouter, use openai provider without base_url parameter
+                chat = chat.with_model("openai", "google/gemini-2.0-flash-exp:free")
             else:
                 chat = chat.with_model("gemini", "gemini-2.0-flash")
             
