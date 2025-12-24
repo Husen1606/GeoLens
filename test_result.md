@@ -208,13 +208,12 @@ frontend:
         agent: "main"
         comment: |
           Completed Hotspots tab with:
-          - Left panel: Sorted list of hotspots (high to low change)
-          - Each hotspot shows: name, change %, area (km²), NDVI delta
+          - Limited to TOP 5 hotspots only (most changed to min changed)
+          - 5 distinct colors: Red (#ef4444), Orange (#f97316), Yellow (#eab308), Light Green (#84cc16), Green (#22c55e)
+          - Left panel: Sorted list showing name, change %, area, NDVI delta
           - Click to zoom functionality
           - Right panel: Map with base bounding polygon
-          - Hotspot polygons rendered with distinct colors (red/orange/yellow/green)
           - Clickable markers on map
-          - Hover states and selection highlighting
           - Reverse geocoding for locality names (fallback to "Hotspot #X")
 
 metadata:
