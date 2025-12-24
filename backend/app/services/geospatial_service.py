@@ -159,12 +159,11 @@ class GeospatialService:
             results = list(search_iterator)
             
             if len(results) >= 2:
-                # Get two dates with least cloud cover - one recent, one old
-                sorted_results = sorted(results, key=lambda x: x['properties']['eo:cloud_cover'])
-                # Take most recent low-cloud image
-                date_after = sorted_results[0]['properties']['datetime'][:10]
-                # Take oldest low-cloud image for before date
-                date_before = sorted_results[-1]['properties']['datetime'][:10]
+                # Sort by date to get oldest and newest images
+                sorted_by_date = sorted(results, key=lambda x: x['properties']['datetime'])
+                # Pick oldest and newest dates
+                date_before = sorted_by_date[0]['properties']['datetime'][:10]
+                date_after = sorted_by_date[-1]['properties']['datetime'][:10]
             else:
                 # Fallback to default dates - 5 years apart
                 date_after = (datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d')
