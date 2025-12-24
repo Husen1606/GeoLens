@@ -7,9 +7,22 @@ logger = logging.getLogger(__name__)
 
 class ChatService:
     def __init__(self):
-        self.api_key = os.getenv('GEMINI_API_KEY')
-        if not self.api_key:
-            logger.warning("GEMINI_API_KEY not found in environment")
+        # Try OpenRouter first, then fall back to Gemini
+        self.openrouter_key = os.getenv('OPENROUTER_API_KEY')
+        self.gemini_key = os.getenv('GEMINI_API_KEY')
+        
+        if self.openrouter_key:
+            self.api_key = self.openrouter_key
+            self.provider = "openrouter"
+            logger.info("Using OpenRouter API")
+        elif self.gemini_key:
+            self.api_key = self.gemini_key
+            self.provider = "gemini"
+            logger.info("Using Gemini API")
+        else:
+            self.api_key = None
+            self.provider = None
+            logger.warning("No API key found in environment")
     
     async def get_analysis_summary(self, session_id: str, analysis_data: Dict[str, Any]) -> str:
         """Generate AI summary of analysis results using Gemini"""
