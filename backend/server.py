@@ -251,6 +251,7 @@ async def analyze(request: AnalyzeRequest):
         logger.info(f"NDVI base64 lengths: before={len(ndvi_before_b64)}, after={len(ndvi_after_b64)}, diff={len(ndvi_diff_b64)}")
         
         # Prepare response
+        logger.info(f"About to send response with dates: before={date_before}, after={date_after}")
         response_data = {
             "location": {
                 "lat": lat,
