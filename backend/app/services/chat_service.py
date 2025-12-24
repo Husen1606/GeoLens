@@ -77,7 +77,7 @@ Give me a friendly 2-3 sentence summary that a normal person (not a scientist) w
         """Chat with user about analysis results"""
         try:
             if not self.api_key:
-                return "Hey! I'd love to chat, but I'm having connection issues right now. Let me know if you want to try again!"
+                return "Hey! I'd love to chat, but I need an API key to work. Please check your environment settings!"
             
             # Create chat instance with conversational tone
             system_msg = """You are GeoLens AI, a friendly geospatial analyst who loves talking about Earth observation data. 
@@ -102,8 +102,12 @@ Use emojis occasionally when it feels natural. Show genuine interest in what the
             message = UserMessage(text=user_message)
             response = await chat.send_message(message)
             
-            return response if response else "Hmm, I'm drawing a blank! Mind rephrasing that?"
+            if not response or response.strip() == "":
+                return "Hmm, I got your question but I'm having trouble formulating a good answer. Could you try rephrasing it?"
+            
+            return response
             
         except Exception as e:
-            logger.error(f"Error in chat: {e}")
-            return "Oops, something went sideways on my end! Can you try asking that again?"
+            logger.error(f"Error in chat: {e}", exc_info=True)
+            # Return a more helpful error message
+            return "I'm having trouble connecting right now. This might be a temporary issue with my AI service. Could you try again in a moment?"
