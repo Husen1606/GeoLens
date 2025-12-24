@@ -63,28 +63,10 @@ class ChatService:
             return None
     
     async def get_analysis_summary(self, session_id: str, analysis_data: Dict[str, Any]) -> str:
-        """Generate AI summary of analysis results using Gemini"""
+        """Generate AI summary of analysis results"""
         try:
             if not self.api_key:
                 return "Hey! I've finished analyzing the area, but I'm having trouble connecting to my AI brain. The data looks interesting though!"
-            
-            # Create chat instance with conversational tone
-            chat = LlmChat(
-                api_key=self.api_key,
-                session_id=session_id,
-                system_message="""You are GeoLens AI, a friendly and knowledgeable geospatial analyst. 
-Speak naturally and conversationally, like you're chatting with a colleague. 
-Use casual language, show enthusiasm when findings are interesting, and be empathetic when discussing environmental changes.
-Avoid robotic phrases like 'Analysis complete' or 'Here are the findings'. Instead, say things like 'Hey, I found something interesting!' or 'Looking at the data, it seems...'
-Keep responses concise but engaging (2-4 sentences). Use emojis occasionally when appropriate."""
-            )
-            
-            # Use appropriate model based on provider
-            if self.provider == "openrouter":
-                # For OpenRouter, use openai provider without base_url parameter
-                chat = chat.with_model("openai", "google/gemini-2.0-flash-exp:free")
-            else:
-                chat = chat.with_model("gemini", "gemini-2.0-flash")
             
             # Prepare context message
             location = analysis_data.get('location', {}).get('display_name', 'this area')
@@ -122,13 +104,33 @@ Looking at the greenery, the {veg_desc}.
 
 Give me a friendly 2-3 sentence summary that a normal person (not a scientist) would understand. Focus on what's happening to the area - is it growing, changing, developing? Keep it conversational and relatable."""
             
-            user_message = UserMessage(text=context)
-            response = await chat.send_message(user_message)
+            system_msg = """You are GeoLens AI, a friendly and knowledgeable geospatial analyst. 
+Speak naturally and conversationally, like you're chatting with a colleague. 
+Use casual language, show enthusiasm when findings are interesting, and be empathetic when discussing environmental changes.
+Avoid robotic phrases like 'Analysis complete' or 'Here are the findings'. Instead, say things like 'Hey, I found something interesting!' or 'Looking at the data, it seems...'
+Keep responses concise but engaging (2-4 sentences). Use emojis occasionally when appropriate."""
             
-            return response if response else "Hmm, I'm having trouble putting my thoughts into words right now. But the analysis ran successfully!"
+            # Use OpenRouter directly if available
+            if self.provider == "openrouter":
+                response = await self._call_openrouter(
+                    messages=[{"role": "user", "content": context}],
+                    system_message=system_msg
+                )
+                return response if response else "Hmm, I'm having trouble putting my thoughts into words right now. But the analysis ran successfully!"
+            else:
+                # Use emergentintegrations for Gemini
+                chat = LlmChat(
+                    api_key=self.api_key,
+                    session_id=session_id,
+                    system_message=system_msg
+                ).with_model("gemini", "gemini-2.0-flash")
+                
+                user_message = UserMessage(text=context)
+                response = await chat.send_message(user_message)
+                return response if response else "Hmm, I'm having trouble putting my thoughts into words right now. But the analysis ran successfully!"
             
         except Exception as e:
-            logger.error(f"Error generating analysis summary: {e}")
+            logger.error(f"Error generating analysis summary: {e}", exc_info=True)
             return "Oops! My analysis brain hiccupped. The data's all here though - feel free to ask me anything about it!"
     
     async def chat_with_context(self, session_id: str, user_message: str, context: Optional[Dict] = None) -> str:
