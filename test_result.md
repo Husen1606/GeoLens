@@ -251,10 +251,11 @@ metadata:
 
 test_plan:
   current_focus:
-    - "HotspotsMapView - Build errors fixed"
-    - "hotspotUtils - Turf import fixed"
-    - "Hotspots tab - Complete implementation"
-  stuck_tasks: []
+    - "Date Range Analysis - 5 Year Requirement"
+    - "Chat Service - Better error handling"
+  stuck_tasks:
+    - "Date Range Analysis - 5 Year Requirement"
+    - "Chat Service - Better error handling"
   test_all: false
   test_priority: "high_first"
 
