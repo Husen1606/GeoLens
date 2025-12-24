@@ -1,40 +1,24 @@
 """
-LLM Service for Gemini 2.5 Pro integration
-Handles chat responses and government schemes generation
+LLM Service for Gemini 2.5 Flash integration
+Handles chat responses and government schemes generation using official Google GenAI SDK
 """
 import os
 from typing import Dict, Any, Optional
-from emergentintegrations.llm.chat import LlmChat, UserMessage
-
+from datetime import datetime
+from google import genai
 
 class LLMService:
     """Service for handling LLM-powered chat and content generation"""
     
     def __init__(self):
-        self.api_key = None
-    
-    def _ensure_api_key(self):
-        """Lazy load API key from environment"""
+        self.api_key = os.getenv("GEMINI_API_KEY")
         if not self.api_key:
-            self.api_key = os.getenv("GEMINI_API_KEY")
-            if not self.api_key:
-                raise ValueError("GEMINI_API_KEY not found in environment variables")
+            raise ValueError("GEMINI_API_KEY not found in environment variables")
+        # Initialize the Gemini client
+        self.client = genai.Client(api_key=self.api_key)
     
-    def create_chat_instance(self, session_id: str, system_message: str) -> LlmChat:
-        """Create a new LLM chat instance"""
-        self._ensure_api_key()
-        chat = LlmChat(
-            api_key=self.api_key,
-            session_id=session_id,
-            system_message=system_message
-        )
-        # Use Gemini 2.0 Flash (latest stable)
-        chat.with_model("gemini", "gemini-2.0-flash")
-        return chat
-    
-    async def generate_analysis_insight(
+    def generate_analysis_insight(
         self,
-        session_id: str,
         user_query: str,
         analysis_context: Optional[Dict[str, Any]] = None
     ) -> str:
@@ -42,7 +26,6 @@ class LLMService:
         Generate contextual insights based on analysis data
         
         Args:
-            session_id: Unique session identifier
             user_query: User's question
             analysis_context: Analysis data (location, NDVI, changes, etc.)
         
@@ -50,26 +33,25 @@ class LLMService:
             AI-generated response as string
         """
         try:
-            # Create system message with analysis context
             system_msg = self._build_system_message(analysis_context)
+            prompt = f"{system_msg}\n\nUser Question: {user_query}"
             
-            # Create chat instance
-            chat = self.create_chat_instance(session_id, system_msg)
+            response = self.client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt
+            )
             
-            # Create user message
-            user_message = UserMessage(text=user_query)
-            
-            # Get response
-            response = await chat.send_message(user_message)
-            
-            return response
-            
+            return response.text
+        
         except Exception as e:
             print(f"LLM Error: {str(e)}")
-            # Fallback to basic response
-            return "I apologize, but I'm having trouble connecting to the AI service right now. However, I can tell you that the analysis shows significant land use changes in your selected area. Please check the maps and charts for detailed insights."
+            return (
+                "I apologize, but I'm having trouble connecting to the AI service right now. "
+                "However, I can tell you that the analysis shows significant land use changes "
+                "in your selected area. Please check the maps and charts for detailed insights."
+            )
     
-    async def generate_government_schemes(
+    def generate_government_schemes(
         self,
         location_data: Dict[str, Any],
         analysis_data: Dict[str, Any]
@@ -85,26 +67,27 @@ class LLMService:
             Structured data about relevant government schemes
         """
         try:
-            # Build detailed prompt for government schemes
             prompt = self._build_schemes_prompt(location_data, analysis_data)
+            system_msg = (
+                "You are an expert on government policies, environmental schemes, "
+                "and agricultural programs across different countries and regions. "
+                "Provide accurate, relevant, and up-to-date information about government schemes "
+                "based on the location and detected environmental changes."
+            )
+            full_prompt = f"{system_msg}\n\n{prompt}"
             
-            # Create a unique session for this request
-            session_id = f"schemes_{location_data.get('lat')}_{location_data.get('lon')}"
-            
-            system_msg = """You are an expert on government policies, environmental schemes, and agricultural programs across different countries and regions. 
-            Provide accurate, relevant, and up-to-date information about government schemes based on the location and detected environmental changes."""
-            
-            chat = self.create_chat_instance(session_id, system_msg)
-            user_message = UserMessage(text=prompt)
-            response = await chat.send_message(user_message)
+            response = self.client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=full_prompt
+            )
             
             return {
                 "success": True,
-                "content": response,
+                "content": response.text,
                 "location": location_data.get("display_name", "Unknown"),
-                "generated_at": "now"
+                "generated_at": datetime.utcnow().isoformat() + "Z"
             }
-            
+        
         except Exception as e:
             print(f"Government Schemes Generation Error: {str(e)}")
             return {
@@ -115,24 +98,26 @@ class LLMService:
     
     def _build_system_message(self, context: Optional[Dict[str, Any]]) -> str:
         """Build system message with analysis context"""
-        base_msg = """You are GeoLens AI, an expert Earth analyst powered by satellite imagery and NDVI vegetation analysis. 
-        You help users understand land use changes, vegetation health, urban development, and environmental patterns.
-        
-        Be concise, informative, and provide actionable insights. Use the analysis data provided to give specific answers."""
-        
+        base_msg = (
+            "You are GeoLens AI, an expert Earth analyst powered by satellite imagery "
+            "and NDVI vegetation analysis. You help users understand land use changes, "
+            "vegetation health, urban development, and environmental patterns.\n\n"
+            "Be concise, informative, and provide actionable insights. "
+            "Use the analysis data provided to give specific answers."
+        )
         if context:
+            ndvi_before = context.get("ndvi_before") or 0.0
+            ndvi_after = context.get("ndvi_after") or 0.0
             context_str = f"""
-            
 Current Analysis Context:
 - Location: {context.get('location', 'N/A')}
 - Analysis Dates: {context.get('dates', 'N/A')}
-- Land Cover Change: {context.get('change_percentage', 'N/A')}%
-- NDVI Before: {context.get('ndvi_before', 'N/A')}
-- NDVI After: {context.get('ndvi_after', 'N/A')}
-- Vegetation Trend: {'Improving' if context.get('ndvi_after', 0) > context.get('ndvi_before', 0) else 'Declining'}
+- Land Cover Change: {context.get('change_percentage', 0.0):.2f}%
+- NDVI Before: {ndvi_before:.3f}
+- NDVI After: {ndvi_after:.3f}
+- Vegetation Trend: {"Improving" if ndvi_after > ndvi_before else "Declining"}
 """
             return base_msg + context_str
-        
         return base_msg
     
     def _build_schemes_prompt(
@@ -141,11 +126,10 @@ Current Analysis Context:
         analysis_data: Dict[str, Any]
     ) -> str:
         """Build detailed prompt for government schemes generation"""
-        
         location_name = location_data.get("display_name", "Unknown location")
-        change_pct = analysis_data.get("change_percentage", 0)
-        ndvi_before = analysis_data.get("ndvi_before", 0)
-        ndvi_after = analysis_data.get("ndvi_after", 0)
+        change_pct = analysis_data.get("change_percentage") or 0.0
+        ndvi_before = analysis_data.get("ndvi_before") or 0.0
+        ndvi_after = analysis_data.get("ndvi_after") or 0.0
         veg_trend = "improved" if ndvi_after > ndvi_before else "declined"
         
         prompt = f"""Based on the following Earth observation analysis, provide relevant government schemes, policies, and programs:
@@ -157,20 +141,19 @@ Detected Changes:
 
 Please provide:
 
-1. **Central Government Schemes**: National-level environmental, agricultural, or urban development schemes
-2. **State/Regional Schemes**: State or regional programs relevant to this location
-3. **Local Initiatives**: District or city-level environmental programs
-4. **Eligibility & Benefits**: Who can apply and what benefits are available
-5. **Relevance**: Why these schemes matter given the detected changes
+1. Central Government Schemes: National-level environmental, agricultural, or urban development schemes
+2. State/Regional Schemes: State or regional programs relevant to this location
+3. Local Initiatives: District or city-level environmental programs
+4. Eligibility & Benefits: Who can apply and what benefits are available
+5. Relevance: Why these schemes matter given the detected changes
 
-Format your response clearly with scheme names, summaries, and actionable information. Focus on schemes related to:
+Focus on schemes related to:
 - Land use and urban planning
 - Vegetation restoration and afforestation
 - Agriculture and rural development
 - Environmental conservation
 - Disaster management (if relevant to changes detected)
 """
-        
         return prompt
 
 

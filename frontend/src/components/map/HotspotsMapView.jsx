@@ -7,7 +7,7 @@ import { Button } from '../ui/button';
 import useAnalysisStore from '../../store/analysisStore';
 import { processHotspots, reverseGeocode } from '../../lib/hotspotUtils';
 
-// Global fix for getSky compatibility issue
+// Fix for getSky compatibility
 if (typeof maplibregl !== 'undefined' && maplibregl.Map && !maplibregl.Map.prototype.getSky) {
   maplibregl.Map.prototype.getSky = function() { return {}; };
   maplibregl.Map.prototype.setSky = function() {};
@@ -29,19 +29,32 @@ const HotspotsMapView = () => {
 
     const processed = processHotspots(
       analysisData.polygons,
-      analysisData.stats.change_percentage,
+      analysisData.stats?.change_percentage || 0,
       analysisData.ndvi?.before?.stats?.mean || 0,
       analysisData.ndvi?.after?.stats?.mean || 0
     );
 
-    // Geocode hotspot names
-    processed.forEach(async (h, idx) => {
-      const name = await reverseGeocode(h.coords[1], h.coords[0]);
-      h.name = name || `Hotspot ${idx + 1}`;
+    // Ensure each hotspot has valid GeoJSON and coordinates
+    const enhancedHotspots = processed.map((h, idx) => {
+      const coords = h.coords || [0, 0]; // lon, lat
+      const feature = h.feature || {
+        type: "Feature",
+        geometry: {
+          type: "Polygon",
+          coordinates: [[coords, coords, coords, coords, coords]], // fallback dummy polygon
+        },
+      };
+      return {
+        ...h,
+        coords,
+        feature,
+        id: h.id || `hotspot-${idx}`,
+      };
     });
 
-    setHotspots(processed);
+    setHotspots(enhancedHotspots);
 
+    // Set initial map center
     if (analysisData.location) {
       setViewState({
         longitude: analysisData.location.lon,
@@ -53,17 +66,19 @@ const HotspotsMapView = () => {
 
   useEffect(() => {
     if (analysisData?.bounds && mapRef.current) {
-      const bounds = analysisData.bounds;
-      mapRef.current.fitBounds(
-        [[bounds.west, bounds.south], [bounds.east, bounds.north]],
-        { padding: 60, duration: 1000 }
-      );
+      const { west, south, east, north } = analysisData.bounds;
+      if (west !== east && south !== north) {
+        mapRef.current.fitBounds(
+          [[west, south], [east, north]],
+          { padding: 60, duration: 1000 }
+        );
+      }
     }
   }, [analysisData]);
 
   const zoomToHotspot = (hotspot) => {
     setSelectedHotspot(hotspot);
-    if (mapRef.current) {
+    if (mapRef.current && hotspot.coords) {
       mapRef.current.flyTo({
         center: hotspot.coords,
         zoom: 14,
@@ -99,10 +114,10 @@ const HotspotsMapView = () => {
               <div className="flex items-center gap-2">
                 <div
                   className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: h.color }}
+                  style={{ backgroundColor: h.color || '#888' }}
                 />
                 <span className="text-sm font-semibold text-white">
-                  {h.name || `Loading...`}
+                  {h.name || `Hotspot ${idx + 1}`}
                 </span>
               </div>
               <span className="text-xs text-gray-500">#{idx + 1}</span>
@@ -112,17 +127,17 @@ const HotspotsMapView = () => {
               <div className="flex justify-between">
                 <span className="text-gray-400">Change:</span>
                 <span className="text-purple-400 font-semibold">
-                  {h.changePercent.toFixed(1)}%
+                  {(h.changePercent || 0).toFixed(1)}%
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-400">Area:</span>
-                <span className="text-cyan-400">{h.area} km²</span>
+                <span className="text-cyan-400">{h.area || 0} km²</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-400">NDVI Δ:</span>
                 <span className={h.ndviChange > 0 ? 'text-green-400' : 'text-red-400'}>
-                  {h.ndviChange > 0 ? '+' : ''}{(h.ndviChange * 100).toFixed(1)}%
+                  {h.ndviChange > 0 ? '+' : ''}{((h.ndviChange || 0) * 100).toFixed(1)}%
                 </span>
               </div>
             </div>
@@ -148,20 +163,12 @@ const HotspotsMapView = () => {
           ref={mapRef}
           {...viewState}
           onMove={evt => setViewState(evt.viewState)}
-          onLoad={(evt) => {
-            // Prevent getSky error by ensuring compatibility
-            const map = evt.target;
-            if (map && typeof map.getSky === 'undefined') {
-              map.getSky = () => ({});
-              map.setSky = () => {};
-            }
-          }}
           style={{ width: '100%', height: '100%' }}
           mapStyle="https://api.maptiler.com/maps/hybrid/style.json?key=get_your_own_key"
         >
           <NavigationControl position="top-right" />
 
-          {/* Main Bounding Polygon */}
+          {/* Bounding Polygon */}
           {analysisData.bounds && (
             <Source
               id="bounds-outline"
@@ -199,7 +206,7 @@ const HotspotsMapView = () => {
                 id={`${h.id}-fill`}
                 type="fill"
                 paint={{
-                  'fill-color': h.color,
+                  'fill-color': h.color || '#888',
                   'fill-opacity': selectedHotspot?.id === h.id ? 0.6 : 0.4,
                 }}
               />
@@ -207,7 +214,7 @@ const HotspotsMapView = () => {
                 id={`${h.id}-line`}
                 type="line"
                 paint={{
-                  'line-color': h.color,
+                  'line-color': h.color || '#888',
                   'line-width': selectedHotspot?.id === h.id ? 3 : 2,
                 }}
               />
@@ -224,7 +231,7 @@ const HotspotsMapView = () => {
             >
               <MapPin
                 className="w-5 h-5 cursor-pointer"
-                style={{ color: h.color }}
+                style={{ color: h.color || '#888' }}
                 onClick={() => zoomToHotspot(h)}
               />
             </Marker>
@@ -242,10 +249,10 @@ const HotspotsMapView = () => {
               <span className="text-white font-semibold">{selectedHotspot.name}</span>
             </div>
             <div className="space-y-1 text-xs text-gray-300">
-              <div>Change: <span className="text-purple-400">{selectedHotspot.changePercent.toFixed(1)}%</span></div>
-              <div>Area: <span className="text-cyan-400">{selectedHotspot.area} km²</span></div>
+              <div>Change: <span className="text-purple-400">{(selectedHotspot.changePercent || 0).toFixed(1)}%</span></div>
+              <div>Area: <span className="text-cyan-400">{selectedHotspot.area || 0} km²</span></div>
               <div>NDVI: <span className={selectedHotspot.ndviChange > 0 ? 'text-green-400' : 'text-red-400'}>
-                {selectedHotspot.ndviChange > 0 ? '+' : ''}{(selectedHotspot.ndviChange * 100).toFixed(1)}%
+                {selectedHotspot.ndviChange > 0 ? '+' : ''}{((selectedHotspot.ndviChange || 0) * 100).toFixed(1)}%
               </span></div>
             </div>
             <Button
