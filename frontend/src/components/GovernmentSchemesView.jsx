@@ -1,63 +1,87 @@
 import React, { useState, useEffect } from 'react';
-import { Building2, Loader2, AlertCircle, ExternalLink, CheckCircle2, Info } from 'lucide-react';
+import { Building2, Loader2, AlertCircle, ExternalLink, CheckCircle2, Info, Sprout, Factory, TreePine, Home } from 'lucide-react';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
 import useAnalysisStore from '../store/analysisStore';
-import ReactMarkdown from 'react-markdown';
 
 const GovernmentSchemesView = () => {
   const { analysisData } = useAnalysisStore();
   const [schemes, setSchemes] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
     if (analysisData) {
-      fetchGovernmentSchemes();
+      generateStaticSchemes();
     }
   }, [analysisData]);
 
-  const fetchGovernmentSchemes = async () => {
+  const generateStaticSchemes = () => {
     if (!analysisData) return;
 
     setLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetch(
-        `${process.env.REACT_APP_BACKEND_URL}/api/v1/government-schemes`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            location_data: {
-              display_name: analysisData.location.display_name,
-              lat: analysisData.location.lat,
-              lon: analysisData.location.lon,
-            },
-            analysis_data: {
-              change_percentage: analysisData.stats.change_percentage,
-              ndvi_before: analysisData.ndvi?.before?.stats?.mean || 0,
-              ndvi_after: analysisData.ndvi?.after?.stats?.mean || 0,
-            },
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch government schemes');
+    // Simulate brief loading
+    setTimeout(() => {
+      const changePercent = analysisData.stats.change_percentage;
+      const ndviChange = (analysisData.ndvi?.after?.stats?.mean || 0) - (analysisData.ndvi?.before?.stats?.mean || 0);
+      const location = analysisData.location.display_name;
+      
+      // Determine relevant schemes based on change type
+      let relevantSchemes = [];
+      
+      if (changePercent > 5) {
+        relevantSchemes.push({
+          title: "🌳 Afforestation & Reforestation Programs",
+          description: "Government initiatives to increase forest cover and restore degraded land",
+          benefits: ["Financial assistance for tree plantation", "Subsidies for native species", "Technical support and training"],
+          applicability: "High"
+        });
+        
+        relevantSchemes.push({
+          title: "🏗️ Urban Development Schemes",
+          description: "Programs for planned urban expansion and infrastructure development",
+          benefits: ["Smart city initiatives", "Housing development support", "Infrastructure grants"],
+          applicability: "Medium"
+        });
       }
+      
+      if (ndviChange < 0) {
+        relevantSchemes.push({
+          title: "🌾 Soil Conservation Programs",
+          description: "Schemes to prevent soil erosion and restore soil health",
+          benefits: ["Watershed development", "Soil testing facilities", "Conservation subsidies"],
+          applicability: "High"
+        });
+        
+        relevantSchemes.push({
+          title: "💧 Water Conservation Initiatives",
+          description: "Programs for rainwater harvesting and water resource management",
+          benefits: ["Rainwater harvesting subsidies", "Pond rejuvenation", "Drip irrigation support"],
+          applicability: "Medium"
+        });
+      } else if (ndviChange > 0.05) {
+        relevantSchemes.push({
+          title: "🌱 Sustainable Agriculture Support",
+          description: "Schemes promoting organic farming and sustainable practices",
+          benefits: ["Organic certification support", "Market linkage", "Premium pricing assistance"],
+          applicability: "High"
+        });
+      }
+      
+      // Always include these general schemes
+      relevantSchemes.push({
+        title: "🛰️ Remote Sensing & GIS Services",
+        description: "Government support for satellite data and geospatial analysis",
+        benefits: ["Free satellite imagery access", "GIS training programs", "Agricultural advisory"],
+        applicability: "Medium"
+      });
 
-      const data = await response.json();
-      setSchemes(data);
-    } catch (err) {
-      console.error('Error fetching government schemes:', err);
-      setError(err.message);
-    } finally {
+      setSchemes({
+        success: true,
+        schemes: relevantSchemes,
+        location: location
+      });
       setLoading(false);
-    }
+    }, 800);
   };
 
   if (!analysisData) {
@@ -77,27 +101,9 @@ const GovernmentSchemesView = () => {
       <div className="flex items-center justify-center h-full">
         <div className="text-center">
           <Loader2 className="w-12 h-12 animate-spin text-purple-400 mx-auto mb-3" />
-          <p className="text-white text-lg">Generating schemes information...</p>
-          <p className="text-gray-400 text-sm mt-2">Using AI to find relevant programs</p>
+          <p className="text-white text-lg">Loading schemes information...</p>
+          <p className="text-gray-400 text-sm mt-2">Finding relevant programs</p>
         </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <Card className="glass-card p-6 max-w-md">
-          <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-3" />
-          <p className="text-white text-center mb-4">Failed to load government schemes</p>
-          <p className="text-gray-400 text-sm text-center mb-4">{error}</p>
-          <Button
-            onClick={fetchGovernmentSchemes}
-            className="w-full bg-gradient-to-r from-purple-600 to-cyan-500"
-          >
-            Try Again
-          </Button>
-        </Card>
       </div>
     );
   }
@@ -118,14 +124,6 @@ const GovernmentSchemesView = () => {
               Relevant programs for {analysisData.location.display_name}
             </p>
           </div>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={fetchGovernmentSchemes}
-            className="border-purple-500/30 text-purple-400 hover:bg-purple-600/20"
-          >
-            Refresh
-          </Button>
         </div>
 
         {/* Analysis Context */}
@@ -154,61 +152,50 @@ const GovernmentSchemesView = () => {
 
       {/* Schemes Content */}
       {schemes && schemes.success && (
-        <div className="glass-card rounded-xl p-6">
-          <div className="prose prose-invert max-w-none">
-            <div className="markdown-content text-gray-200">
-              <ReactMarkdown
-                components={{
-                  h1: ({node, ...props}) => <h1 className="text-2xl font-bold text-white mb-4 mt-6" {...props} />,
-                  h2: ({node, ...props}) => <h2 className="text-xl font-semibold text-purple-300 mb-3 mt-5" {...props} />,
-                  h3: ({node, ...props}) => <h3 className="text-lg font-semibold text-cyan-300 mb-2 mt-4" {...props} />,
-                  p: ({node, ...props}) => <p className="text-gray-300 mb-3 leading-relaxed" {...props} />,
-                  ul: ({node, ...props}) => <ul className="list-disc list-inside space-y-2 mb-4 ml-4" {...props} />,
-                  ol: ({node, ...props}) => <ol className="list-decimal list-inside space-y-2 mb-4 ml-4" {...props} />,
-                  li: ({node, ...props}) => <li className="text-gray-300" {...props} />,
-                  strong: ({node, ...props}) => <strong className="text-white font-semibold" {...props} />,
-                  a: ({node, ...props}) => (
-                    <a
-                      className="text-cyan-400 hover:text-cyan-300 underline inline-flex items-center gap-1"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      {...props}
-                    >
-                      {props.children}
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  ),
-                }}
-              >
-                {schemes.content}
-              </ReactMarkdown>
-            </div>
-          </div>
+        <div className="space-y-4">
+          {schemes.schemes.map((scheme, idx) => (
+            <Card key={idx} className="glass-card p-5">
+              <div className="flex items-start justify-between mb-3">
+                <h3 className="text-lg font-semibold text-white">{scheme.title}</h3>
+                <span className={`text-xs px-2 py-1 rounded ${
+                  scheme.applicability === 'High' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'
+                }`}>
+                  {scheme.applicability} Relevance
+                </span>
+              </div>
+              
+              <p className="text-gray-300 text-sm mb-4">{scheme.description}</p>
+              
+              <div className="space-y-2">
+                <div className="text-sm font-semibold text-purple-300">Key Benefits:</div>
+                <ul className="space-y-1">
+                  {scheme.benefits.map((benefit, bidx) => (
+                    <li key={bidx} className="text-sm text-gray-400 flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-cyan-400 flex-shrink-0 mt-0.5" />
+                      {benefit}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Card>
+          ))}
 
           {/* Footer Info */}
-          <div className="mt-6 pt-6 border-t border-purple-500/20">
+          <div className="glass-card rounded-xl p-5">
             <div className="flex items-start gap-3 text-sm text-gray-400">
               <Info className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="mb-2">
-                  <strong className="text-white">Note:</strong> This information is AI-generated based on detected changes and location data. 
-                  Please verify eligibility and details on official government websites.
+                  <strong className="text-white">Note:</strong> These are general government schemes relevant to the detected land changes. 
+                  Please verify specific eligibility criteria and application processes on official government portals.
                 </p>
                 <p className="text-xs">
-                  Generated for: <span className="text-cyan-400">{schemes.location}</span>
+                  Location: <span className="text-cyan-400">{schemes.location}</span>
                 </p>
               </div>
             </div>
           </div>
         </div>
-      )}
-
-      {schemes && !schemes.success && (
-        <Card className="glass-card p-6">
-          <AlertCircle className="w-8 h-8 text-yellow-400 mb-3" />
-          <p className="text-white font-semibold mb-2">Unable to Generate Schemes</p>
-          <p className="text-gray-400 text-sm">{schemes.content}</p>
-        </Card>
       )}
     </div>
   );
