@@ -164,7 +164,33 @@ const HotspotsMapView = () => {
           {...viewState}
           onMove={evt => setViewState(evt.viewState)}
           style={{ width: '100%', height: '100%' }}
-          mapStyle="https://api.maptiler.com/maps/hybrid/style.json?key=get_your_own_key"
+          mapStyle={{
+            version: 8,
+            sources: {
+              'satellite': {
+                type: 'raster',
+                tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                tileSize: 256
+              },
+              'labels': {
+                type: 'raster',
+                tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+                tileSize: 256
+              }
+            },
+            layers: [
+              {
+                id: 'satellite-layer',
+                type: 'raster',
+                source: 'satellite'
+              },
+              {
+                id: 'labels-layer',
+                type: 'raster',
+                source: 'labels'
+              }
+            ]
+          }}
         >
           <NavigationControl position="top-right" />
 
