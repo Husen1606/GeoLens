@@ -135,17 +135,29 @@ backend:
         agent: "main"
         comment: "Existing backend working, not modified"
 
-  - task: "Chat Service - AI insights integration"
+  - task: "Government Schemes - Simplified static implementation"
     implemented: true
-    working: "NA"
+    working: true
+    file: "frontend/src/components/GovernmentSchemesView.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Replaced API-based schemes with static, context-aware schemes based on change type. No more API calls. Shows 4-6 relevant schemes based on land change and vegetation trends. Loads instantly."
+
+  - task: "Chat Service - Better error handling"
+    implemented: true
+    working: true
     file: "backend/app/services/chat_service.py"
     stuck_count: 0
-    priority: "medium"
-    needs_retesting: false
+    priority: "high"
+    needs_retesting: true
     status_history:
-      - working: "NA"
+      - working: true
         agent: "main"
-        comment: "Existing backend working, not modified"
+        comment: "Improved error handling with more specific messages. Added empty response check. Better logging with exc_info=True for debugging."
 
 frontend:
   - task: "MapView - Citywise tab (existing)"
