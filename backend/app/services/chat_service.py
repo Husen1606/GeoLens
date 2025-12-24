@@ -2,6 +2,7 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage
 import logging
 import os
 from typing import Optional, Dict, Any
+import aiohttp
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,43 @@ class ChatService:
             self.api_key = None
             self.provider = None
             logger.warning("No API key found in environment")
+    
+    async def _call_openrouter(self, messages: list, system_message: str = None) -> str:
+        """Direct OpenRouter API call"""
+        try:
+            # Prepare messages
+            api_messages = []
+            if system_message:
+                api_messages.append({"role": "system", "content": system_message})
+            api_messages.extend(messages)
+            
+            async with aiohttp.ClientSession() as session:
+                async with session.post(
+                    'https://openrouter.ai/api/v1/chat/completions',
+                    headers={
+                        'Authorization': f'Bearer {self.openrouter_key}',
+                        'Content-Type': 'application/json',
+                        'HTTP-Referer': 'https://geolens.app',
+                        'X-Title': 'GeoLens - Earth Analysis Platform'
+                    },
+                    json={
+                        'model': 'google/gemini-2.0-flash-exp:free',
+                        'messages': api_messages,
+                        'temperature': 0.7,
+                        'max_tokens': 500
+                    },
+                    timeout=aiohttp.ClientTimeout(total=30)
+                ) as response:
+                    if response.status == 200:
+                        data = await response.json()
+                        return data['choices'][0]['message']['content']
+                    else:
+                        error_text = await response.text()
+                        logger.error(f"OpenRouter API error: {response.status} - {error_text}")
+                        return None
+        except Exception as e:
+            logger.error(f"OpenRouter API call failed: {e}", exc_info=True)
+            return None
     
     async def get_analysis_summary(self, session_id: str, analysis_data: Dict[str, Any]) -> str:
         """Generate AI summary of analysis results using Gemini"""
