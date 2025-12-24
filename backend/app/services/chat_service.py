@@ -39,7 +39,13 @@ Speak naturally and conversationally, like you're chatting with a colleague.
 Use casual language, show enthusiasm when findings are interesting, and be empathetic when discussing environmental changes.
 Avoid robotic phrases like 'Analysis complete' or 'Here are the findings'. Instead, say things like 'Hey, I found something interesting!' or 'Looking at the data, it seems...'
 Keep responses concise but engaging (2-4 sentences). Use emojis occasionally when appropriate."""
-            ).with_model("gemini", "gemini-2.0-flash")
+            )
+            
+            # Use appropriate model based on provider
+            if self.provider == "openrouter":
+                chat = chat.with_model("openai", "google/gemini-2.0-flash-exp:free", base_url="https://openrouter.ai/api/v1")
+            else:
+                chat = chat.with_model("gemini", "gemini-2.0-flash")
             
             # Prepare context message
             location = analysis_data.get('location', {}).get('display_name', 'this area')
