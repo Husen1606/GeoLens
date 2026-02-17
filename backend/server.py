@@ -19,6 +19,7 @@ from app.services.geospatial_service import GeospatialService
 from app.services.analysis_service import AnalysisService
 from app.services.chat_service import ChatService
 from app.services.tts_service import TTSService
+from app.services.llm_service import llm_service
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -358,6 +359,19 @@ async def text_to_speech(request: TTSRequest):
         return result or {"format": "browser", "audio_base64": ""}
     except Exception as e:
         logger.error(f"TTS error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/v1/government-schemes")
+async def get_government_schemes(location_data: dict, analysis_data: dict):
+    """Generate government schemes information based on location and analysis"""
+    try:
+        schemes = await llm_service.generate_government_schemes(
+            location_data,
+            analysis_data
+        )
+        return schemes
+    except Exception as e:
+        logger.error(f"Government schemes error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 # Include router

@@ -46,7 +46,7 @@ class VoiceService {
     return SUPPORTED_LANGUAGES;
   }
 
-  startListening(onResult, onError) {
+  startListening(onResult, onError, langOverride = null) {
     if (!this.recognition) {
       onError(new Error('Speech recognition not supported'));
       return;
@@ -59,7 +59,10 @@ class VoiceService {
       // Ignore errors from stopping
     }
 
-    this.recognition.lang = this.currentLanguage;
+    // Use language override if provided, otherwise use current language
+    const targetLang = langOverride || this.currentLanguage;
+    this.recognition.lang = targetLang;
+    console.log(`Starting speech recognition with language: ${targetLang}`);
     
     this.recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;

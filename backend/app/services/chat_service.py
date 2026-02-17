@@ -7,9 +7,9 @@ logger = logging.getLogger(__name__)
 
 class ChatService:
     def __init__(self):
-        self.api_key = os.getenv('EMERGENT_LLM_KEY')
+        self.api_key = os.getenv('GEMINI_API_KEY')
         if not self.api_key:
-            logger.warning("EMERGENT_LLM_KEY not found in environment")
+            logger.warning("GEMINI_API_KEY not found in environment")
     
     async def get_analysis_summary(self, session_id: str, analysis_data: Dict[str, Any]) -> str:
         """Generate AI summary of analysis results using Gemini"""
@@ -26,7 +26,7 @@ Speak naturally and conversationally, like you're chatting with a colleague.
 Use casual language, show enthusiasm when findings are interesting, and be empathetic when discussing environmental changes.
 Avoid robotic phrases like 'Analysis complete' or 'Here are the findings'. Instead, say things like 'Hey, I found something interesting!' or 'Looking at the data, it seems...'
 Keep responses concise but engaging (2-4 sentences). Use emojis occasionally when appropriate."""
-            ).with_model("gemini", "gemini-2.5-pro")
+            ).with_model("gemini", "gemini-2.0-flash")
             
             # Prepare context message
             location = analysis_data.get('location', {}).get('display_name', 'this area')
@@ -97,7 +97,7 @@ Use emojis occasionally when it feels natural. Show genuine interest in what the
                 api_key=self.api_key,
                 session_id=session_id,
                 system_message=system_msg
-            ).with_model("gemini", "gemini-2.5-pro")
+            ).with_model("gemini", "gemini-2.0-flash")
             
             message = UserMessage(text=user_message)
             response = await chat.send_message(message)

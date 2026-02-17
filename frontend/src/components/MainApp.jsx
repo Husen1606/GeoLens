@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Loader2, AlertCircle, Map, BarChart3, Leaf } from 'lucide-react';
+import { Loader2, AlertCircle, Map, BarChart3, Leaf, Building2 } from 'lucide-react';
 import { Alert, AlertDescription } from './ui/alert';
 import ChatPanel from './ChatPanel';
 import MapView from './MapView';
 import AnalyticsView from './AnalyticsView';
 import NDVIView from './NDVIView';
+import GovernmentSchemesView from './GovernmentSchemesView';
 import useAnalysisStore from '../store/analysisStore';
 import { getAnalysisPreview, runAnalysis, checkHealth } from '../lib/api';
 import { v4 as uuidv4 } from 'uuid';
@@ -28,6 +29,9 @@ const MainApp = ({ initialQuery }) => {
     setActiveTab,
   } = useAnalysisStore();
 
+  // Ref to prevent duplicate analysis on mount (handles React.StrictMode double-mount)
+  const analysisInitiatedRef = useRef(false);
+
   useEffect(() => {
     // Initialize session
     setSessionId(uuidv4());
@@ -44,8 +48,9 @@ const MainApp = ({ initialQuery }) => {
         setError('Unable to connect to backend');
       });
 
-    // Start analysis if initialQuery provided
-    if (initialQuery) {
+    // Start analysis if initialQuery provided (only once)
+    if (initialQuery && !analysisInitiatedRef.current) {
+      analysisInitiatedRef.current = true;
       handleAnalyze(initialQuery);
     }
   }, []);
@@ -191,6 +196,14 @@ const MainApp = ({ initialQuery }) => {
                     <Leaf className="w-4 h-4 mr-2" />
                     NDVI
                   </TabsTrigger>
+                  <TabsTrigger
+                    value="schemes"
+                    data-testid="schemes-tab"
+                    className="data-[state=active]:bg-purple-600 data-[state=active]:text-white"
+                  >
+                    <Building2 className="w-4 h-4 mr-2" />
+                    Gov Schemes
+                  </TabsTrigger>
                 </TabsList>
 
                 <div className="flex-1 overflow-hidden">
@@ -202,6 +215,9 @@ const MainApp = ({ initialQuery }) => {
                   </TabsContent>
                   <TabsContent value="ndvi" className="h-full m-0">
                     <NDVIView />
+                  </TabsContent>
+                  <TabsContent value="schemes" className="h-full m-0">
+                    <GovernmentSchemesView />
                   </TabsContent>
                 </div>
               </Tabs>

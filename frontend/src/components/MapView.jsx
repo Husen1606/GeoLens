@@ -1,14 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Map, Source, Layer, NavigationControl } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Layers, Image as ImageIcon, Download, Settings, X } from 'lucide-react';
+import { Layers, Image as ImageIcon, Download, Settings, X, MapPin, TrendingUp } from 'lucide-react';
 import { Button } from './ui/button';
 import { Slider } from './ui/slider';
 import { Card } from './ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import useAnalysisStore from '../store/analysisStore';
+import HotspotsMapView from './map/HotspotsMapView';
 
 const MapView = () => {
   const { analysisData, mapCenter, mapBounds } = useAnalysisStore();
+  const [mapTab, setMapTab] = useState('citywise');
   const [viewState, setViewState] = useState({
     longitude: 78.9629,  // India center
     latitude: 20.5937,
@@ -67,8 +70,22 @@ const MapView = () => {
   };
 
   return (
-    <div className="h-full w-full relative rounded-xl overflow-hidden" data-testid="map-view">
-      <Map
+    <div className="h-full w-full" data-testid="map-view">
+      <Tabs value={mapTab} onValueChange={setMapTab} className="h-full flex flex-col">
+        <TabsList className="glass border-purple-500/20 mb-2 w-fit">
+          <TabsTrigger value="citywise" className="data-[state=active]:bg-purple-600">
+            <MapPin className="w-4 h-4 mr-2" />
+            Citywise
+          </TabsTrigger>
+          <TabsTrigger value="hotspots" className="data-[state=active]:bg-purple-600">
+            <TrendingUp className="w-4 h-4 mr-2" />
+            Hotspots
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="citywise" className="flex-1 m-0">
+          <div className="h-full w-full relative rounded-xl overflow-hidden">
+            <Map
         ref={mapRef}
         {...viewState}
         onMove={(evt) => setViewState(evt.viewState)}
@@ -250,9 +267,9 @@ const MapView = () => {
         </Card>
       )}
 
-      {/* Location info */}
+      {/* Location info & Hotspots */}
       {analysisData && (
-        <Card className="absolute bottom-4 left-4 bg-black/90 border-white/20 p-4 z-10" data-testid="location-info">
+        <Card className="absolute bottom-4 left-4 bg-black/90 border-white/20 p-4 z-10 max-w-sm" data-testid="location-info">
           <div className="text-sm text-gray-300">
             <div className="font-semibold text-white mb-1">
               {analysisData.location.display_name}
@@ -262,6 +279,41 @@ const MapView = () => {
             </div>
             <div className="text-xs text-cyan-400 mt-2">
               {analysisData.dates.before} → {analysisData.dates.after}
+            </div>
+
+            {/* Change Hotspots Section */}
+            <div className="mt-4 pt-3 border-t border-white/10">
+              <div className="text-xs font-semibold text-white mb-2">Change Hotspots</div>
+              
+              {/* Most Changed Areas */}
+              <div className="mb-2">
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                  <span className="text-xs text-gray-400">Most Changed:</span>
+                </div>
+                <div className="text-xs text-red-400 ml-4">
+                  {analysisData.stats.change_percentage > 15 ? 'High impact zones detected' 
+                   : analysisData.stats.change_percentage > 8 ? 'Moderate change areas'
+                   : 'Low change intensity'}
+                </div>
+                <div className="text-xs text-gray-500 ml-4">
+                  {analysisData.stats.changed_pixels.toLocaleString()} pixels affected
+                </div>
+              </div>
+
+              {/* Stable Zones */}
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <span className="text-xs text-gray-400">Stable Zones:</span>
+                </div>
+                <div className="text-xs text-green-400 ml-4">
+                  {((100 - analysisData.stats.change_percentage)).toFixed(1)}% unchanged
+                </div>
+                <div className="text-xs text-gray-500 ml-4">
+                  {analysisData.stats.unchanged_pixels.toLocaleString()} pixels stable
+                </div>
+              </div>
             </div>
           </div>
         </Card>
@@ -275,6 +327,13 @@ const MapView = () => {
           </p>
         </Card>
       )}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="hotspots" className="flex-1 m-0">
+          <HotspotsMapView />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
